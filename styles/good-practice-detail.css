@@ -1,10 +1,11 @@
+
+/* =========================================
+   GOOD PRACTICE DETAIL PAGE
+========================================= */
+
 .practice-page {
-  width: min(100%, 1200px);
-  margin: 0 auto;
-  padding: 10px 4.6% 34px;
   color: #0b1b43;
-  font-family: Noto Sans, sans-serif;
-  font-size: 14px;
+  font-family: "Noto Sans", sans-serif;
 }
 
 .practice-loading,
@@ -24,9 +25,13 @@
   color: white;
   padding: 11px 20px;
   border-radius: 8px;
+  border: none;
+  cursor: pointer;
 }
 
-/* DETAIL CHIPS */
+/* =========================================
+   DETAIL CHIPS
+========================================= */
 
 .practice-page .chips {
   display: flex;
@@ -45,6 +50,7 @@
   background: #f7f7ff;
   font-weight: 700;
   white-space: nowrap;
+  font-size: 13px;
 }
 
 .practice-page .chip-purple {
@@ -62,7 +68,9 @@
   color: #5422c8;
 }
 
-/* HERO */
+/* =========================================
+   HERO
+========================================= */
 
 .practice-hero {
   min-height: 150px;
@@ -120,7 +128,9 @@
   max-width: 660px;
 }
 
-/* COMMON SECTIONS */
+/* =========================================
+   COMMON SECTIONS
+========================================= */
 
 .practice-page .section {
   margin-top: 17px;
@@ -143,7 +153,9 @@
   line-height: 1;
 }
 
-/* GALLERY */
+/* =========================================
+   GALLERY
+========================================= */
 
 .practice-page .gallery {
   display: grid;
@@ -219,7 +231,9 @@
   font-size: 13px;
 }
 
-/* IMPACT */
+/* =========================================
+   IMPACT SECTION
+========================================= */
 
 .practice-page .impact-section {
   border-top: 1px solid #edf1f7;
@@ -249,7 +263,7 @@
 
 .practice-page .stat strong {
   display: block;
-  font-size: clamp(25px, 3vw, 34px);
+  font-size: clamp(25px, 3vw, 14px);
   line-height: 1.05;
   margin-bottom: 5px;
   font-weight: 800;
@@ -293,7 +307,9 @@
   color: #5413b9;
 }
 
-/* CHART */
+/* =========================================
+   CHART
+========================================= */
 
 .practice-page .chart-card {
   margin-top: 13px;
@@ -385,7 +401,9 @@
   margin: 8px 0 0;
 }
 
-/* CONTACT AND REPORT */
+/* =========================================
+   CONTACT AND REPORT
+========================================= */
 
 .practice-page .two-columns {
   display: grid;
@@ -475,33 +493,62 @@
   font-size: 22px;
 }
 
-/* SIMILAR PRACTICES */
+/* =========================================
+   SIMILAR PRACTICES - MAIN GRID
+========================================= */
 
 .practice-page .similar-section {
   margin-top: 18px;
 }
 
-.practice-page .similar-card {
-  width: min(100%, 460px);
-  min-height: 139px;
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  border: 1px solid #dce6f3;
-  border-radius: 12px;
-  padding: 9px;
-  box-shadow: 0 2px 7px rgba(20,50,100,.05);
-  margin-bottom: 12px;
+.practice-page .similar-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  width: 100%;
 }
+
+/* =========================================
+   SIMILAR PRACTICE CARD
+========================================= */
+
+.practice-page .similar-card {
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #dce6f3;
+  border-radius: 13px;
+  padding: 0 0 38px;
+  margin: 0;
+  background: #fff;
+  box-shadow: 0 3px 9px rgba(20,50,100,.07);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.practice-page .similar-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 15px rgba(20,50,100,.12);
+}
+
+/* SIMILAR CARD IMAGE */
 
 .practice-page .similar-card > img {
-  width: 122px;
-  height: 112px;
-  border-radius: 9px;
+  width: 100%;
+  height: 150px;
+  flex-shrink: 0;
   object-fit: cover;
+  border-radius: 0;
 }
 
+/* SIMILAR CARD CONTENT */
+
 .practice-page .similar-content {
+  padding: 13px 14px;
   flex: 1;
   min-width: 0;
 }
@@ -517,34 +564,48 @@
 }
 
 .practice-page .similar-content h3 {
-  margin: 6px 0 3px;
-  font-size: 16px;
-  font-weight: 700;
+  font-size: 17px;
+  line-height: 1.3;
+  margin: 7px 0;
+  font-weight: 800;
+  color: #0b1b43;
 }
 
 .practice-page .similar-content p {
+  font-size: 12px;
+  line-height: 1.45;
   margin: 0;
-  font-size: 11px;
-  line-height: 1.35;
+  color: #333;
 }
 
 .practice-page .similar-content .location {
   font-weight: 600;
-  margin-bottom: 3px;
+  margin-bottom: 8px;
 }
 
-.practice-page .arrow {
-  width: 31px;
-  height: 31px;
-  flex: 0 0 31px;
-  border: 1px solid #ff6a00;
+/* SIMILAR CARD ARROW */
+
+.practice-page .similar-arrow {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  width: 27px;
+  height: 27px;
+  border: 1.5px solid #f26700;
   border-radius: 50%;
   display: grid;
   place-items: center;
   background: white;
+  color: #f26700;
+  font-size: 20px;
+  line-height: 1;
   cursor: pointer;
-  color: #f05a00;
-  font-size: 22px;
+  transition: all .2s ease;
+}
+
+.practice-page .similar-arrow:hover {
+  background: #f26700;
+  color: white;
 }
 
 .practice-page .similar-empty {
@@ -552,7 +613,9 @@
   padding: 15px 0;
 }
 
-/* IMAGE LIGHTBOX */
+/* =========================================
+   IMAGE LIGHTBOX
+========================================= */
 
 .image-lightbox {
   position: fixed;
@@ -586,7 +649,124 @@
   cursor: pointer;
 }
 
-/* TABLET AND MOBILE */
+/* =========================================
+   DYNAMIC GALLERY
+========================================= */
+
+.gallery-layout {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+  width: 100%;
+}
+
+.gallery-item {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  margin: 0;
+  min-width: 0;
+  background: #f1f5f9;
+}
+
+.gallery-item img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+  cursor: pointer;
+  transition: transform .4s ease;
+}
+
+.gallery-item:hover img {
+  transform: scale(1.04);
+}
+
+.gallery-item figcaption {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 12px;
+  color: white;
+  font-size: 13px;
+  background: linear-gradient(
+    transparent,
+    rgba(0,0,0,.75)
+  );
+}
+
+/* ONE IMAGE */
+
+.gallery-count-1 {
+  grid-template-columns: 1fr;
+}
+
+/* ONE IMAGE - Gallery */
+.gallery-count-1 {
+  grid-template-columns: 1fr;
+  max-width: 650px;
+}
+
+.gallery-count-1 .gallery-item {
+  height: 280px;
+}
+
+.gallery-count-1 .gallery-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* TWO IMAGES */
+
+.gallery-count-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.gallery-count-2 .gallery-item {
+  height: 320px;
+}
+
+/* THREE IMAGES */
+
+.gallery-count-3 {
+  grid-template-columns: 1.5fr 1fr;
+  grid-template-rows: repeat(2, 190px);
+}
+
+.gallery-count-3 .gallery-item-1 {
+  grid-column: 1;
+  grid-row: 1 / 3;
+}
+
+.gallery-count-3 .gallery-item-2 {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.gallery-count-3 .gallery-item-3 {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+/* FOUR OR MORE IMAGES */
+
+.gallery-count-4,
+.gallery-count-5,
+.gallery-count-6 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 230px;
+}
+
+.gallery-count-4 .gallery-item {
+  height: 100%;
+}
+
+/* =========================================
+   TABLET RESPONSIVE
+========================================= */
 
 @media (max-width: 760px) {
 
@@ -659,7 +839,26 @@
     grid-template-columns: 1fr;
     gap: 17px;
   }
+
+  /* SIMILAR PRACTICES - TABLET */
+
+  .practice-page .similar-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .practice-page .similar-card > img {
+    height: 130px;
+  }
+
+  .gallery-count-1 .gallery-item {
+    height: 220px;
+  }
 }
+
+/* =========================================
+   MOBILE RESPONSIVE
+========================================= */
 
 @media (max-width: 440px) {
 
@@ -740,22 +939,30 @@
   }
 
   .practice-page .similar-card > img {
-    width: 88px;
-    height: 104px;
+    height: 190px;
   }
 
   .practice-page .similar-card {
-    gap: 9px;
+    gap: 0;
   }
 
   .practice-page .similar-content p {
-    font-size: 10px;
+    font-size: 12px;
   }
 
-  .practice-page .arrow {
+  .practice-page .similar-arrow {
     width: 27px;
     height: 27px;
-    flex-basis: 27px;
   }
 
+  /* SIMILAR PRACTICES - MOBILE */
+
+  .practice-page .similar-grid {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+
+  .image-lightbox {
+    padding: 15px;
+  }
 }

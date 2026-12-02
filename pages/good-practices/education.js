@@ -34,7 +34,7 @@ export default function EducationPage() {
         setPractices(
           data.filter(
             (item) =>
-              item.category?.toLowerCase() === "education"
+              item.category?.trim().toLowerCase() === "education"
           )
         );
       } catch (error) {
@@ -127,22 +127,7 @@ export default function EducationPage() {
       <main className="education-page">
 
         {/* HERO */}
-        <header className="education-hero">
-          <div className="education-hero-art" />
-
-          <div className="education-hero-inner">
-            <div className="education-book-icon">◫</div>
-
-            <div>
-              <h1>Education</h1>
-              <p>
-                Showcasing education initiatives that strengthen
-                learning, expand opportunity, and improve delivery
-                through inclusive, evidence-informed approaches.
-              </p>
-            </div>
-          </div>
-        </header>
+        <PageHeader />
 
         <div className="education-container">
 

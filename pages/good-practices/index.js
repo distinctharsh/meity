@@ -34,17 +34,28 @@ export default function GoodPractices() {
     fetchPractices();
   }, []);
 
-  const featured = practices.length
-    ? practices[activeSlide % practices.length]
+  const featuredPractices = practices.filter(
+    (item) => item.isFeatured
+  );
+
+  const featured = featuredPractices.length
+    ? featuredPractices[
+        activeSlide % featuredPractices.length
+      ]
     : null;
 
   const nextSlide = () => {
-    setActiveSlide((prev) => (prev + 1) % Math.max(practices.length, 1));
+    setActiveSlide(
+      (prev) =>
+        (prev + 1) % Math.max(featuredPractices.length, 1)
+    );
   };
 
   const prevSlide = () => {
     setActiveSlide(
-      (prev) => (prev - 1 + practices.length) % Math.max(practices.length, 1),
+      (prev) =>
+        (prev - 1 + featuredPractices.length) %
+        Math.max(featuredPractices.length, 1)
     );
   };
 
@@ -53,13 +64,11 @@ export default function GoodPractices() {
   ];
 
   const categories = [
-    "Health",
-    "Education",
-    "Citizen Services",
-    "Digitisation",
-    "Infrastructure",
-    "Digital Governance",
-    "Rural Development",
+    ...new Set(
+      practices
+        .map((item) => item.category)
+        .filter(Boolean)
+    ),
   ];
 
   const filtered = useMemo(() => {
@@ -108,70 +117,76 @@ export default function GoodPractices() {
 
           {featured && (
             <section className="mb-10">
-              <div className="relative overflow-hidden rounded-2xl h-[250px] md:h-[320px]">
-                {/* Background Image */}
-                <img
-                  src={featured.image}
-                  alt={featured.title}
-                  className="w-full h-full object-cover"
-                />
+              <div className="relative max-w-8xl mx-auto px-5">
+                <div className="relative overflow-hidden rounded-2xl h-[220px] sm:h-[260px] md:h-[300px] shadow-md">
 
-                {/* Image Overlay */}
-                <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/40 to-transparent" />
+                  <img
+                    src={featured.image}
+                    alt={featured.title}
+                    className="w-full h-full object-cover object-center"
+                  />
 
-                {/* Content */}
-                <div className="absolute bottom-0 left-0 p-6 md:p-10 text-white max-w-xl">
-                  <span className="inline-block bg-white text-[#123a6b] text-xs font-bold px-3 py-1 rounded-full">
-                    {featured.category}
-                  </span>
+                  {/* Image Overlay */}
+                  <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/40 to-transparent" />
 
-                  <h2 className="text-2xl md:text-3xl font-bold mt-3">
-                    {featured.title}
-                  </h2>
+                  {/* Content */}
+                  <div className="absolute bottom-0 left-0 p-5 md:p-8 text-white max-w-xl">
+                    <span className="inline-block bg-white text-[#123a6b] text-xs font-bold px-3 py-1 rounded-full">
+                      {featured.category}
+                    </span>
 
-                  <p className="text-sm md:text-base mt-2 text-white">
-                    {featured.description}
-                  </p>
+                    <h2 className="text-xl md:text-3xl font-bold mt-3">
+                      {featured.title}
+                    </h2>
 
-                  <button
-                    onClick={() =>
-                      router.push(`/good-practices/${featured.id}`)
-                    }
-                    className="mt-4 bg-white text-orange-600 w-10 h-10 rounded-full font-bold hover:bg-orange-600 hover:text-white transition"
-                  >
-                    →
-                  </button>
+                    <p className="text-sm md:text-base mt-2 text-white line-clamp-2">
+                      {featured.description}
+                    </p>
+
+                    <button
+                      onClick={() =>
+                        router.push(`/good-practices/${featured.id}`)
+                      }
+                      className="mt-3 bg-white text-orange-600 w-10 h-10 rounded-full font-bold hover:bg-orange-600 hover:text-white transition"
+                    >
+                      →
+                    </button>
+                  </div>
                 </div>
 
-                {/* Previous Button */}
-                {practices.length > 1 && (
+                {/* PREVIOUS BUTTON */}
+                {featuredPractices.length > 1 && (
                   <button
                     onClick={prevSlide}
-                    className="absolute left-3 top-1/2 -translate-y-1/2 bg-orange-600 text-white w-10 h-10 rounded-lg hover:bg-orange-700 transition"
+                    className="absolute left-0 top-1/2 -translate-y-1/2 bg-orange-600 text-white w-10 h-10 rounded-lg hover:bg-orange-700 transition z-20 shadow-md flex items-center justify-center"
+                    aria-label="Previous slide"
                   >
                     ❮
                   </button>
                 )}
 
-                {/* Next Button */}
-                {practices.length > 1 && (
+                {/* NEXT BUTTON */}
+                {featuredPractices.length > 1 && (
                   <button
                     onClick={nextSlide}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 bg-orange-600 text-white w-10 h-10 rounded-lg hover:bg-orange-700 transition"
+                    className="absolute right-0 top-1/2 -translate-y-1/2 bg-orange-600 text-white w-10 h-10 rounded-lg hover:bg-orange-700 transition z-20 shadow-md flex items-center justify-center"
+                    aria-label="Next slide"
                   >
                     ❯
                   </button>
                 )}
               </div>
 
-              {/* Slider Dots */}
+              {/* SLIDER DOTS */}
               <div className="flex justify-center gap-2 mt-4">
-                {practices.map((item, index) => (
+                {featuredPractices.map((item, index) => (
                   <button
                     key={item.id}
                     onClick={() => setActiveSlide(index)}
                     className={`w-2.5 h-2.5 rounded-full transition ${
-                      activeSlide === index ? "bg-orange-500" : "bg-gray-300"
+                      activeSlide === index
+                        ? "bg-orange-500"
+                        : "bg-gray-300"
                     }`}
                     aria-label={`Slide ${index + 1}`}
                   />
@@ -260,10 +275,6 @@ export default function GoodPractices() {
               <h2 className="text-2xl font-bold text-[#123a6b]">
                 About this initiative
               </h2>
-
-              <p className="text-gray-600 text-sm mt-2">
-                Promoting excellence and innovation in public administration.
-              </p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
@@ -284,7 +295,7 @@ export default function GoodPractices() {
                 </p>
 
                 <a
-                  href="#featured-practices"
+                  href="/good-practices/about"
                   className="inline-block mt-4 text-sm font-bold text-blue-700 hover:text-orange-600"
                 >
                   Read More →
@@ -338,10 +349,6 @@ export default function GoodPractices() {
               <h2 className="text-2xl font-bold text-[#123a6b]">
                 Browse by category
               </h2>
-
-              <p className="text-sm text-gray-600 mt-2">
-                Explore governance initiatives across different sectors.
-              </p>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
@@ -476,10 +483,6 @@ export default function GoodPractices() {
                 <h2 className="text-2xl font-bold text-[#123a6b]">
                   Featured Practices
                 </h2>
-
-                <p className="text-sm text-gray-600 mt-2">
-                  Discover innovative governance initiatives from across India.
-                </p>
               </div>
 
               <button
@@ -534,7 +537,7 @@ export default function GoodPractices() {
             ) : (
               /* PRACTICE CARDS */
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                {filtered.map((item) => (
+                {filtered.slice(0, 3).map((item) => (
                   <article
                     key={item.id}
                     className="bg-white rounded-xl overflow-hidden border border-gray-200 shadow-sm hover:shadow-lg transition group"

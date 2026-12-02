@@ -19,24 +19,26 @@ export default function GoodPracticeDetail() {
 
     const fetchPractice = async () => {
       try {
-        const response = await fetch("/api/good-practices");
+        const response = await fetch(`/api/good-practices/${id}`);
 
         if (!response.ok) {
-          throw new Error("Failed to fetch practices");
+          throw new Error("Failed to fetch practice");
         }
 
         const data = await response.json();
+        setPractice(data);
 
-        setPractices(data);
+        // Similar practices
+        const similarResponse = await fetch("/api/good-practices");
 
-        const selected = data.find(
-          (item) => String(item.id) === String(id)
-        );
-
-        setPractice(selected || null);
+        if (similarResponse.ok) {
+          const similarData = await similarResponse.json();
+          setPractices(similarData);
+        }
 
       } catch (error) {
         console.error(error);
+        setPractice(null);
       } finally {
         setLoading(false);
       }
@@ -44,6 +46,7 @@ export default function GoodPracticeDetail() {
 
     fetchPractice();
   }, [router.isReady, id]);
+
 
   if (!router.isReady || loading) {
     return (
@@ -141,7 +144,7 @@ export default function GoodPracticeDetail() {
     <>
       <PageHeader pagePath="/good-practices" />
 
-      <main className="practice-page">
+      <div className="gi-container py-6 practice-page">
 
         {/* DETAIL CHIPS */}
 
@@ -197,74 +200,45 @@ export default function GoodPracticeDetail() {
             Gallery
           </h2>
 
-          <div className="gallery">
+          {galleryImages.length > 0 && (
+            <div
+              className={`gallery-layout gallery-count-${Math.min(
+                galleryImages.length,
+                4
+              )}`}
+            >
+              {galleryImages.map((image, index) => (
+                <figure
+                  key={index}
+                  className={`gallery-item gallery-item-${index + 1}`}
+                >
+                  <img
+                    src={image}
+                    alt={
+                      practice.galleryCaptions?.[index] ||
+                      `${practice.title} gallery ${index + 1}`
+                    }
+                    onClick={() => setSelectedImage(image)}
+                  />
 
-            <figure className="gallery-main">
+                  <button
+                    className="expand"
+                    onClick={() => setSelectedImage(image)}
+                    aria-label="Expand image"
+                  >
+                    ⛶
+                  </button>
 
-              <img
-                src={galleryImages[0]}
-                alt={practice.title}
-                onClick={() => setSelectedImage(galleryImages[0])}
-              />
-
-              <button
-                className="expand"
-                onClick={() => setSelectedImage(galleryImages[0])}
-                aria-label="Expand image"
-              >
-                ⛶
-              </button>
-
-              <figcaption>
-                {practice.galleryCaptions?.[0] || practice.title}
-              </figcaption>
-
-            </figure>
-
-            <div className="gallery-side">
-
-              {[1, 2].map((index) => (
-                <figure key={index}>
-
-                  {galleryImages[index] ? (
-                    <>
-                      <img
-                        src={galleryImages[index]}
-                        alt={`${practice.title} gallery ${index}`}
-                        onClick={() =>
-                          setSelectedImage(galleryImages[index])
-                        }
-                      />
-
-                      <button
-                        className="expand"
-                        onClick={() =>
-                          setSelectedImage(galleryImages[index])
-                        }
-                        aria-label="Expand image"
-                      >
-                        ⛶
-                      </button>
-
-                      <figcaption>
-                        {practice.galleryCaptions?.[index] ||
-                          `Gallery image ${index + 1}`}
-                      </figcaption>
-                    </>
-                  ) : (
-                    <div className="gallery-placeholder">
-                      Image coming soon
-                    </div>
-                  )}
-
+                  <figcaption>
+                    {practice.galleryCaptions?.[index] || practice.title}
+                  </figcaption>
                 </figure>
               ))}
-
             </div>
-
-          </div>
+          )}
 
         </section>
+
 
         {/* IMPACT */}
 
@@ -466,6 +440,7 @@ export default function GoodPracticeDetail() {
 
         {/* SIMILAR PRACTICES */}
 
+
         <section className="section similar-section">
 
           <h2>
@@ -475,44 +450,46 @@ export default function GoodPracticeDetail() {
 
           {similarPractices.length > 0 ? (
 
-            similarPractices.map((item) => (
+            <div className="similar-grid">
 
-              <article className="similar-card" key={item.id}>
+              {similarPractices.slice(0, 3).map((item) => (
 
-                <img
-                  src={item.image}
-                  alt={item.title}
-                />
+                <article className="similar-card" key={item.id}>
 
-                <div className="similar-content">
+                  <img
+                    src={item.image}
+                    alt={item.title}
+                  />
 
-                  <span className="tag">
-                    {item.category}
-                  </span>
+                  <div className="similar-content">
 
-                  <h3>{item.title}</h3>
+                    <span className="tag">
+                      {item.category}
+                    </span>
 
-                  <p className="location">
-                    ⌖ &nbsp;{item.state}
-                  </p>
+                    <h3>{item.title}</h3>
 
-                  <p>{item.description}</p>
+                    <p className="location">
+                      ⌖ &nbsp;{item.state}
+                    </p>
 
-                </div>
+                    <p>{item.description}</p>
 
-                <button
-                  className="arrow"
-                  onClick={() =>
-                    router.push(`/good-practices/${item.id}`)
-                  }
-                  aria-label={`View ${item.title}`}
-                >
-                  →
-                </button>
+                  </div>
 
-              </article>
+                  <button
+                    className="similar-arrow"
+                    onClick={() => router.push(`/good-practices/${item.id}`)}
+                    aria-label={`View ${item.title}`}
+                  >
+                    →
+                  </button>
 
-            ))
+                </article>
+
+              ))}
+
+            </div>
 
           ) : (
 
@@ -524,7 +501,7 @@ export default function GoodPracticeDetail() {
 
         </section>
 
-      </main>
+      </div>
 
       {/* FULLSCREEN GALLERY */}
 

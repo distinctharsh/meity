@@ -1,6 +1,15 @@
 {
   "slides": [
     {
+      "id": 66,
+      "image_url": "/uploads/general/1796194022183-jmjrd4ppulf.jpeg",
+      "link_url": "",
+      "display_order": 0,
+      "is_active": 1,
+      "created_at": "2026-12-02T06:47:03.000Z",
+      "updated_at": "2026-12-02T06:47:03.000Z"
+    },
+    {
       "id": 17,
       "image_url": "/uploads/media/1791821239903_9r0qtw.jpeg",
       "link_url": "",
@@ -293,17 +302,6 @@
   ],
   "partnerLogos": [
     {
-      "id": 2,
-      "title": "",
-      "image_url": "/uploads/media/1778068572833_41lxg2.jpg",
-      "alt_text": "Data Gov.in",
-      "external_link": "https://www.data.gov.in/",
-      "display_order": 0,
-      "is_active": 1,
-      "created_at": "2026-05-06T11:56:27.000Z",
-      "updated_at": "2026-11-18T07:01:07.000Z"
-    },
-    {
       "id": 3,
       "title": "",
       "image_url": "/uploads/media/1778068598881_q9mnrj.jpg",
@@ -313,17 +311,6 @@
       "is_active": 1,
       "created_at": "2026-05-06T11:56:39.000Z",
       "updated_at": "2026-11-18T07:01:27.000Z"
-    },
-    {
-      "id": 4,
-      "title": "",
-      "image_url": "/uploads/media/1778068611289_6grf2q.jpg",
-      "alt_text": "916e9ab3e813d51ff056b428eaedac42",
-      "external_link": "https://www.indiacode.nic.in/",
-      "display_order": 0,
-      "is_active": 1,
-      "created_at": "2026-05-06T11:56:54.000Z",
-      "updated_at": "2026-11-18T07:01:07.000Z"
     },
     {
       "id": 5,

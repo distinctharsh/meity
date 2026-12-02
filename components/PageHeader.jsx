@@ -594,47 +594,38 @@ export default function PageHeader({
 
 
         {final.heading ? (
-          <h1
-            className="text-4xl font-bold"
-            style={{
-              position:
-                'relative',
+        <h1
+          className="text-4xl font-bold"
+          style={{
+            position: 
+            'relative',
 
-              zIndex: 1,
+            zIndex: 1,
 
-              color:
-                textColor
-            }}
-          >
-            <div
-              dangerouslySetInnerHTML={{
-                __html: final.heading || ''
-              }}
-            />
-          </h1>
-        ) : null}
+            color: 
+            textColor
+          }}
+          dangerouslySetInnerHTML={{
+            __html: final.heading || ''
+          }}
+        />
+      ) : null}
 
 
         {final.subheading ? (
-          <p
+          <div
             className="text-xl md:text-2xl opacity-90"
             style={{
               position:
-                'relative',
-
+               'relative',
               zIndex: 1,
-
-              color:
-                textColor
+              color: 
+              textColor
             }}
-          >
-            <div
-              className="text-xl md:text-2xl opacity-90"
-              dangerouslySetInnerHTML={{
-                __html: final.subheading || ''
-              }}
-            />
-          </p>
+            dangerouslySetInnerHTML={{
+              __html: final.subheading || ''
+            }}
+          />
         ) : null}
 
       </div>

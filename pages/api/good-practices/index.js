@@ -1,105 +1,129 @@
-const goodPractices = [
-  {
-    id: 1,
-    title: "Digital India Initiative",
-    slug: "digital-india-initiative",
-    category: "Digital Governance",
-    state: "Pan India",
-    year: "2025",
-    image: "/images/good-practices/digital-governance.jpg",
-    description:
-      "Promoting digital services and transparent governance through technology.",
-  },
-  {
-    id: 2,
-    title: "Community Water Management",
-    slug: "community-water-management",
-    category: "Rural Development",
-    state: "Rajasthan",
-    year: "2024",
-    image: "/images/good-practices/water-management.jpg",
-    description:
-      "A community-driven initiative for sustainable water management.",
-  },
-  {
-    id: 3,
-    title: "Digital Healthcare Services",
-    slug: "digital-healthcare-services",
-    category: "Healthcare",
-    state: "Uttar Pradesh",
-    year: "2025",
-    image: "/images/good-practices/healthcare.jpg",
-    description:
-      "Improving healthcare accessibility through digital platforms.",
-  },
-  {
-    id: 4,
-    title: "Smart Education Initiative",
-    slug: "smart-education-initiative",
-    category: "Education",
-    state: "Delhi",
-    year: "2023",
-    image: "/images/good-practices/education.jpg",
-    description: "Using technology to improve the quality of education.",
-  },
 
-  {
-    id: 5,
-    title: "Mission ANKURAN",
-    slug: "mission-ankuran",
-    category: "Education",
-    state: "Andaman & Nicobar Islands",
-    year: "2026",
-    level: "State/UT",
-    beneficiaries: "Children",
+import db from "@/lib/db";
 
-    image: "/images/good-practices/ankuran/hero.jpg",
-
-    description:
-      "Mission ANKURAN identifies foundational literacy and numeracy gaps through competency-based screening, groups students by learning level, and provides targeted support during Zero Period, with reassessment and digital tracking to guide progression.",
-
-    gallery: [
-      "/images/good-practices/ankuran/gallery-main.jpg",
-      "/images/good-practices/ankuran/gallery-teacher.jpg",
-      "/images/good-practices/ankuran/gallery-group.jpg",
-    ],
-
-    galleryCaptions: [
-      "Students engaged in foundational learning under Mission ANKURAN",
-      "Teacher providing reading support",
-      "Group learning activity",
-    ],
-
-    impact: {
-      numeracy: "84.21%",
-      literacy: "69.43%",
-      cases: "8,587",
-      statesCovered: "Top 10",
-      assessment: "Mega Assessment, 2026",
-      baseline: "Baseline, 2024–25",
-      source: "PARAKH Sarvekshan 2024",
-      chartDescription:
-        "In Mega Assessment 2026, 84.21% of assessed students improved in Numeracy and 69.43% improved in Literacy.",
-    },
-
-    contact: {
-      name: "Dr. Rajesh Kumar",
-      designation: "Programme Officer, School Education Department",
-      department: "Andaman & Nicobar Administration",
-      email: "rajesh.kumar@nic.in",
-      phone: "+91 94342 56789",
-    },
-
-    reportUrl: "/reports/mission-ankuran-report.pdf",
-
-    similarPracticeIds: [],
-  },
-];
-
-export default function handler(req, res) {
+export default async function handler(req, res) {
   if (req.method !== "GET") {
-    return res.status(405).json({ message: "Method not allowed" });
+    return res.status(405).json({
+      message: "Method not allowed",
+    });
   }
 
-  return res.status(200).json(goodPractices);
+  try {
+    const [practices] = await db.query(`
+      SELECT
+        p.id,
+        p.title,
+        p.slug,
+        p.description,
+        p.year,
+        p.level,
+        p.beneficiaries,
+        p.image,
+        p.is_featured,
+        p.display_order,
+        c.id AS category_id,
+        c.name AS category,
+        s.id AS state_id,
+        s.name AS state,
+        p.numeracy,
+        p.literacy,
+        p.cases,
+        p.states_covered AS statesCovered,
+        p.assessment,
+        p.baseline,
+        p.source,
+        p.chart_description AS chartDescription,
+        p.officer_name AS officerName,
+        p.officer_designation AS officerDesignation,
+        p.department,
+        p.email,
+        p.phone,
+        p.report_url AS reportUrl,
+        p.similar_practice_ids AS similarPracticeIds
+      FROM ncgg_practices p
+      LEFT JOIN ncgg_categories c
+        ON p.category_id = c.id AND c.is_active = 1
+      LEFT JOIN ncgg_states s
+        ON p.state_id = s.id AND s.is_active = 1
+      WHERE p.is_active = 1
+      ORDER BY p.display_order ASC, p.id DESC
+    `);
+
+    if (practices.length === 0) {
+      return res.status(200).json([]);
+    }
+
+    const ids = practices.map((item) => item.id);
+    const placeholders = ids.map(() => "?").join(",");
+
+    const [gallery] = await db.query(
+      `SELECT practice_id, image, caption
+       FROM ncgg_gallery
+       WHERE is_active = 1
+       AND practice_id IN (${placeholders})
+       ORDER BY display_order ASC, id ASC`,
+      ids
+    );
+
+    const galleryMap = {};
+
+    gallery.forEach((item) => {
+      if (!galleryMap[item.practice_id]) {
+        galleryMap[item.practice_id] = [];
+      }
+
+      galleryMap[item.practice_id].push(item);
+    });
+
+    const result = practices.map((item) => {
+      let similarIds = item.similarPracticeIds || [];
+
+      if (typeof similarIds === "string") {
+        try {
+          similarIds = JSON.parse(similarIds);
+        } catch {
+          similarIds = [];
+        }
+      }
+
+      const images = galleryMap[item.id] || [];
+
+      return {
+        ...item,
+        year: item.year ? String(item.year) : "",
+        state: item.state || "Pan India",
+        isFeatured: Boolean(item.is_featured),
+        gallery: images.map((img) => img.image),
+        galleryCaptions: images.map((img) => img.caption || ""),
+        impact: {
+          numeracy: item.numeracy,
+          literacy: item.literacy,
+          cases: item.cases,
+          statesCovered: item.statesCovered,
+          assessment: item.assessment,
+          baseline: item.baseline,
+          source: item.source,
+          chartDescription: item.chartDescription,
+        },
+        contact: {
+          name: item.officerName,
+          designation: item.officerDesignation,
+          department: item.department,
+          email: item.email,
+          phone: item.phone,
+        },
+        reportUrl: item.reportUrl,
+        similarPracticeIds: similarIds,
+      };
+    });
+
+    return res.status(200).json(result);
+
+  } catch (error) {
+    console.error("Good Practices API Error:", error);
+
+    return res.status(500).json({
+      message: "Failed to fetch good practices",
+    });
+  }
 }
