@@ -1,4 +1,6 @@
 import pool from '@/lib/db';
+import fs from 'fs';
+import path from 'path';
 
 // 1. Log Login / Logout / Failed Login
 export async function logAuditTrail(req, userId, username, action) {
@@ -15,6 +17,30 @@ export async function logAuditTrail(req, userId, username, action) {
   }
 }
 
+// Footer JSON sync helper (server-side direct)
+async function syncFooterJson() {
+  try {
+    const [rows] = await pool.query(
+      `SELECT sections, social_links, copyright, updated_at FROM footer WHERE type = 'main' LIMIT 1`
+    );
+
+    if (!rows.length) return;
+
+    const row = rows[0];
+    const footerData = {
+      sections: row.sections ? JSON.parse(row.sections) : [],
+      social_links: row.social_links ? JSON.parse(row.social_links) : {},
+      copyright: row.copyright || '',
+      updated_at: row.updated_at ? new Date(row.updated_at).toISOString() : null
+    };
+
+    const filePath = path.join(process.cwd(), 'lib', 'footer.json');
+    fs.writeFileSync(filePath, JSON.stringify(footerData, null, 2), 'utf8');
+  } catch (err) {
+    console.error('Footer JSON sync error:', err);
+  }
+}
+
 // 2. Log CRUD Actions (Create, Update, Delete)
 export async function logAuditAction(req, userId, username, module, actionType, recordId, description) {
   try {
@@ -24,8 +50,8 @@ export async function logAuditAction(req, userId, username, module, actionType, 
       `INSERT INTO audit_actions (user_id, username, module, action_type, record_id, description, ip_address) VALUES (?, ?, ?, ?, ?, ?, ?)`,
       [userId || null, username || 'System Admin', module, actionType, recordId || null, description, ip]
     );
+    
 
-   
     const [rows] = await pool.query(
       `SELECT created_at FROM audit_actions WHERE id = ?`,
       [result.insertId]
@@ -37,6 +63,8 @@ export async function logAuditAction(req, userId, username, module, actionType, 
         [rows[0].created_at]
       );
     }
+
+    await syncFooterJson();
 
   } catch (err) {
     console.error('Audit action insert error:', err);

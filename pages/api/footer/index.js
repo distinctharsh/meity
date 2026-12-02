@@ -1,4 +1,5 @@
-import pool from '@/lib/db';
+import fs from 'fs';
+import path from 'path';
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
@@ -6,41 +7,20 @@ export default async function handler(req, res) {
   }
 
   try {
-    const [rows] = await pool.query(
-      'SELECT id, type, sections, social_links, copyright, created_at, updated_at FROM footer WHERE type = ? LIMIT 1',
-      ['main']
-    );
+    const filePath = path.join(process.cwd(), 'lib', 'footer.json');
+    let footerData = {
+      sections: [],
+      social_links: {},
+      copyright: '',
+      updated_at: null
+    };
 
-    if (!rows || rows.length === 0) {
-      return res.status(200).json(null);
+    if (fs.existsSync(filePath)) {
+      const fileBuffer = fs.readFileSync(filePath, 'utf8');
+      footerData = JSON.parse(fileBuffer);
     }
 
-    const row = rows[0];
-
-    let sections = null;
-    let socialLinks = null;
-
-    try {
-      sections = row.sections ? JSON.parse(row.sections) : null;
-    } catch (e) {
-      sections = null;
-    }
-
-    try {
-      socialLinks = row.social_links ? JSON.parse(row.social_links) : null;
-    } catch (e) {
-      socialLinks = null;
-    }
-
-    return res.status(200).json({
-      id: row.id,
-      type: row.type,
-      sections,
-      social_links: socialLinks,
-      copyright: row.copyright,
-      created_at: row.created_at,
-      updated_at: row.updated_at,
-    });
+    return res.status(200).json(footerData);
   } catch (error) {
     console.error('Error fetching public footer:', error);
     return res.status(500).json({ message: 'Internal server error' });

@@ -15,15 +15,7 @@ const Footer = () => {
 
     const fetchFooter = async () => {
       try {
-        await fetch("/api/adm/sync-footer", {
-          method: "POST",
-          cache: "no-store",
-        });
-
-        const res = await fetch("/api/footer?t=" + Date.now(), {
-          cache: "no-store",
-        });
-
+        const res = await fetch("/api/footer");
         if (!res.ok) {
           return;
         }
