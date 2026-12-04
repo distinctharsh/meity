@@ -41,6 +41,55 @@ async function syncFooterJson() {
   }
 }
 
+// Recent Documents JSON sync helper
+
+
+async function syncRecentDocs() {
+  try {
+    const [rows] = await pool.query(`
+      SELECT
+        r.id,
+        rf.original_name AS title,
+        rf.file_url,
+        n.name AS nav_name,
+        n.link AS nav_link
+    FROM report_files rf
+    INNER JOIN reports r
+        ON r.id = rf.report_id
+    LEFT JOIN navigation_items n
+        ON n.id = r.nav_item_id
+    WHERE r.is_active = 1
+      AND rf.publish_date >= MAKEDATE(YEAR(CURDATE()) - 1, 1)
+      AND rf.publish_date <  MAKEDATE(YEAR(CURDATE()) + 1, 1)
+    ORDER BY rf.created_at DESC
+    LIMIT 4;
+    `);
+
+    const filePath = path.join(process.cwd(), 'lib', 'homeData.json');
+
+    let homeData = {};
+
+    if (fs.existsSync(filePath)) {
+      homeData = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+    }
+
+    homeData.recentDocs = rows || [];
+
+    fs.writeFileSync(
+      filePath,
+      JSON.stringify(homeData, null, 2),
+      'utf8'
+    );
+
+    console.log('RecentDocs synced successfully');
+
+  } catch (err) {
+    console.error('RecentDocs sync error:', err);
+  }
+}
+
+
+
 // 2. Log CRUD Actions (Create, Update, Delete)
 export async function logAuditAction(req, userId, username, module, actionType, recordId, description) {
   try {
@@ -65,6 +114,15 @@ export async function logAuditAction(req, userId, username, module, actionType, 
     }
 
     await syncFooterJson();
+
+    const moduleName = String(module || '').trim().toLowerCase();
+
+    if (
+      moduleName === 'reports' ||
+      moduleName === 'report_files'
+    ) {
+      await syncRecentDocs();
+    }
 
   } catch (err) {
     console.error('Audit action insert error:', err);

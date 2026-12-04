@@ -11,9 +11,9 @@ export default async function handler(req, res) {
     return res.status(400).json({ message: 'Invalid file ID' });
   }
 
-  if (req.method === 'POST' && req.body.action === 'update') {
+  if (req.method === 'POST') {
     try {
-      const { original_name, status } = req.body || {};
+      const { original_name, status, publish_date } = req.body || {};
       
       if (!original_name && !status) {
         return res.status(400).json({ message: 'File name or status is required' });
@@ -27,7 +27,12 @@ export default async function handler(req, res) {
         fields.push('original_name = ?');
         values.push(original_name);
       }
-      
+
+      if (typeof publish_date !== 'undefined') {
+        fields.push('publish_date = ?');
+        values.push(publish_date || null);
+      }
+
       if (status !== undefined) {
         // Convert status to is_active value: 1 = Active, 2 = Archived, 0 = Deleted
         const statusValue = status === 'archived' ? 2 : (status === 'deleted' ? 0 : 1);

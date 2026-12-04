@@ -30,7 +30,7 @@ export default async function handler(req, res) {
       const [colsLink] = await pool.query('SHOW COLUMNS FROM reports LIKE ?', ['nav_link']);
       const hasNavItem = Array.isArray(colsItem) && colsItem.length > 0;
       const hasNavLink = Array.isArray(colsLink) && colsLink.length > 0;
-      const selectCols = ['id', 'title', 'type', 'year', 'size', 'file_url'];
+      const selectCols = ['id', 'title', 'type', 'year', 'size', 'file_url', 'DATE_FORMAT(publish_date, \'%Y-%m-%d\') AS publish_date'];
       if (hasNavLink) selectCols.push('nav_link');
       if (hasNavItem) selectCols.push('nav_item_id');
       // include is_archived when present (for backward compatibility)
@@ -49,7 +49,7 @@ export default async function handler(req, res) {
   } else if (req.method === 'POST' && req.body.action !== 'delete') {
     try {
       const body = req.body || {};
-      const { title, type, year, size, file_url, nav_item_id, nav_link, item_count, display_order, is_active, is_archived, status } = body;
+      const { title, type, year, size, file_url, nav_item_id, nav_link, item_count, display_order, is_active, is_archived, status, publish_date } = body;
       const fields = [];
       const values = [];
       if (typeof title !== 'undefined') { fields.push('title = ?'); values.push(title); }
@@ -68,6 +68,7 @@ export default async function handler(req, res) {
       if (typeof nav_link !== 'undefined' && hasNavLink2) { fields.push('nav_link = ?'); values.push(nav_link || null); }
       if (typeof item_count !== 'undefined') { fields.push('item_count = ?'); values.push(item_count); }
       if (typeof display_order !== 'undefined') { fields.push('display_order = ?'); values.push(display_order); }
+      if (typeof publish_date !== 'undefined') { fields.push('publish_date = ?'); values.push(publish_date || null); }
 
       if (typeof status !== 'undefined' || typeof is_active !== 'undefined' || typeof is_archived !== 'undefined') {
         let statusValue = 1; // Default Active

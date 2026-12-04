@@ -16,7 +16,7 @@ export default async function handler(req, res) {
     try {
       // Get all files for this report
       const [rows] = await pool.query(
-        'SELECT * FROM report_files WHERE report_id = ? ORDER BY created_at DESC',
+        'SELECT *, DATE_FORMAT(publish_date, \'%Y-%m-%d\') AS publish_date FROM report_files WHERE report_id = ? ORDER BY created_at DESC',
         [id]
       );
       return res.status(200).json(rows);
@@ -51,7 +51,7 @@ export default async function handler(req, res) {
       console.error('Add report files error', e);
       return res.status(500).json({ message: 'Internal server error' });
     }
-  } else if (req.method === 'POST' && req.body.action === 'delete') {
+  } else if (req.method === 'POST') {
     try {
       const { fileId } = req.body || {};
       

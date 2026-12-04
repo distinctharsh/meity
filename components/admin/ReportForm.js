@@ -10,6 +10,7 @@ export default function ReportForm({ initial, onCancel, onSaved }) {
     nav_link: '',
     display_order: '',
     status: 1, // 1 = Active, 2 = Archived, 0 = Deleted
+    publish_date: '', 
   });
   const [navOptions, setNavOptions] = useState([]);
   const [saving, setSaving] = useState(false);
@@ -19,6 +20,7 @@ export default function ReportForm({ initial, onCancel, onSaved }) {
   const [attachedFiles, setAttachedFiles] = useState([]); // for group
   const [pendingAttach, setPendingAttach] = useState([]); // buffer uploaded files before save
   const [fileTitles, setFileTitles] = useState({}); // store custom file titles by file_url
+  const [fileDates, setFileDates] = useState({});
 
   useEffect(() => {
     if (initial) {
@@ -39,6 +41,7 @@ export default function ReportForm({ initial, onCancel, onSaved }) {
         nav_link: initial.nav_link || '',
         display_order: initial.display_order ?? '',
         status: initial.is_active === 2 ? 2 : (initial.is_active === 0 ? 0 : 1), // Convert to new status system
+        publish_date: initial.publish_date ? String(initial.publish_date).slice(0, 10) : '',
       });
       // Load existing files for group if editing
       if (initial.type === 'group') {
@@ -55,12 +58,19 @@ export default function ReportForm({ initial, onCancel, onSaved }) {
             setAttachedFiles(data || []);
             // Initialize file titles with existing original_name values
             const titles = {};
+            const dates = {};
+
             (data || []).forEach(f => {
               if (f.file_url) {
                 titles[f.file_url] = f.original_name || '';
+                dates[f.file_url] = f.publish_date
+                  ? String(f.publish_date).slice(0, 10)
+                  : '';
               }
             });
+
             setFileTitles(titles);
+            setFileDates(dates);
           } catch (e) {
             console.error('Failed to load files:', e);
             setAttachedFiles([]);
@@ -193,6 +203,7 @@ export default function ReportForm({ initial, onCancel, onSaved }) {
               file_url: f.file_path,
               file_type: f.file_type,
               file_size: f.file_size,
+              publish_date: fileDates[f.file_path] || null,
             }))
           })
         });
@@ -207,12 +218,14 @@ export default function ReportForm({ initial, onCancel, onSaved }) {
             // Check if title changed
             const titleChanged = customTitle && customTitle !== f.original_name;
             
-            if (titleChanged) {
+            const customDate = fileDates[f.file_url];
+            const dateChanged = customDate !== undefined && customDate !== (f.publish_date ? String(f.publish_date).slice(0, 10) : '');
+            if (titleChanged || dateChanged || customTitle || customDate) {
               try {
                 await fetch(`/api/adm/reports/${initial.id}/files/${f.id}`, {
                   method: 'POST',
                   headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify({ original_name: customTitle, status: currentStatus })
+                  body: JSON.stringify({ original_name: customTitle || f.original_name, status: currentStatus, publish_date: customDate ?? null })
                 });
               } catch (e) {
                 console.error('Failed to update file title/status', e);
@@ -273,12 +286,15 @@ export default function ReportForm({ initial, onCancel, onSaved }) {
         setAttachedFiles(prev => [...prev, ...newFiles]);
         // Initialize file titles with original filename as default
         const newTitles = {};
+        const newDates = {};
         newFiles.forEach(f => {
           if (f.file_url) {
             newTitles[f.file_url] = f.original_name || '';
+            newDates[f.file_url] = '';
           }
         });
         setFileTitles(prev => ({ ...prev, ...newTitles }));
+        setFileDates(prev => ({ ...prev, ...newDates }));
       } else {
         // For single report, delete old file before setting new one
         if (up[0]?.file_path && form.file_url && initial?.id) {
@@ -466,6 +482,18 @@ export default function ReportForm({ initial, onCancel, onSaved }) {
           </div>
         )}
 
+        {form.type !== 'group' && (
+          <div>
+            <label className="block text-sm font-medium text-gray-700">Published Date</label>
+            <input
+              type="date"
+              value={form.publish_date}
+              onChange={(e) => update('publish_date', e.target.value)}
+              className="mt-1 w-full border rounded px-3 py-2"
+            />
+          </div>
+        )}
+
         {/* Inline upload like Media Library */}
         <div className={form.type === 'group' ? 'md:col-span-2' : ''}>
           <label className="block text-sm font-medium text-gray-700">Upload {form.type === 'group' ? 'Files (multiple for group)' : 'File'}</label>
@@ -540,6 +568,22 @@ export default function ReportForm({ initial, onCancel, onSaved }) {
                         </div>
                       )}
                     </div>
+                    <div className="mt-3">
+                    <label className="block text-xs font-medium text-gray-600 mb-1">
+                      Published Date
+                    </label>
+                    <input
+                      type="date"
+                      value={fileDates[f.file_url] || ''}
+                      onChange={(e) =>
+                        setFileDates(prev => ({
+                          ...prev,
+                          [f.file_url]: e.target.value
+                        }))
+                      }
+                      className="w-full border rounded px-2 py-1 text-sm"
+                    />
+                  </div>
                   </li>
                 ))}
               </ul>

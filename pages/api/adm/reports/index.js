@@ -41,7 +41,7 @@ export default async function handler(req, res) {
       const [colsArchived] = await pool.query('SHOW COLUMNS FROM reports LIKE ?', ['is_archived']);
       const hasArchived = Array.isArray(colsArchived) && colsArchived.length > 0;
       if (hasArchived) selectCols.push('r.is_archived');
-      selectCols.push('r.item_count', 'r.display_order', 'r.is_active', 'r.created_at', 'r.updated_at');
+      selectCols.push('r.item_count', 'r.display_order', 'r.is_active', 'DATE_FORMAT(r.publish_date, \'%Y-%m-%d\') AS publish_date', 'r.created_at', 'r.updated_at');
       const select = `SELECT ${selectCols.join(', ')} ${fromClause} ORDER BY r.display_order ASC, r.created_at DESC`;
       const [rows] = await pool.query(select);
       return res.status(200).json(rows);
@@ -52,7 +52,7 @@ export default async function handler(req, res) {
   } else if (req.method === 'POST') {
     try {
       const body = req.body || {};
-      const { title, type, year, size = null, file_url = null, nav_item_id = null, nav_link = null, item_count = null, is_active, is_archived, status } = body; 
+      const { title, type, year, size = null, file_url = null, nav_item_id = null, nav_link = null, item_count = null, is_active, is_archived, status, publish_date = null } = body; 
       if (!title) return res.status(400).json({ message: 'title is required' });
       // Defaults: type -> 'pdf'; year -> current year if not provided
       const nowYear = new Date().getFullYear();
@@ -121,8 +121,8 @@ export default async function handler(req, res) {
         statusValue = 1;
       }
       
-      insertCols.push('item_count', 'display_order', 'is_active');
-      insertVals.push(item_count || 0, nextOrder, statusValue);
+      insertCols.push('item_count', 'display_order', 'is_active', 'publish_date');
+      insertVals.push(item_count || 0, nextOrder, statusValue, publish_date || null);
 
       const placeholders = insertCols.map(() => '?').join(', ');
       const sql = `INSERT INTO reports (${insertCols.join(', ')}) VALUES (${placeholders})`;
