@@ -129,7 +129,7 @@ export default function EducationPage() {
         {/* HERO */}
         <PageHeader />
 
-        <div className="education-container">
+        <div className="gi-container my-5">
 
           {/* FILTERS */}
           <form className="education-filters" onSubmit={handleSearch}>

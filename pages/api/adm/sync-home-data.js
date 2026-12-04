@@ -39,6 +39,7 @@ export default async function handler(req, res) {
         LEFT JOIN navigation_items n
             ON n.id = r.nav_item_id
         WHERE r.is_active = 1
+          AND rf.is_active = 1
           AND rf.publish_date >= MAKEDATE(YEAR(CURDATE()) - 1, 1)
           AND rf.publish_date <  MAKEDATE(YEAR(CURDATE()) + 1, 1) and n.name is not null
         ORDER BY rf.created_at DESC

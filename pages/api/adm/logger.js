@@ -59,6 +59,7 @@ async function syncRecentDocs() {
     LEFT JOIN navigation_items n
         ON n.id = r.nav_item_id
     WHERE r.is_active = 1
+      AND rf.is_active = 1
       AND rf.publish_date >= MAKEDATE(YEAR(CURDATE()) - 1, 1)
       AND rf.publish_date <  MAKEDATE(YEAR(CURDATE()) + 1, 1)
     ORDER BY rf.created_at DESC
