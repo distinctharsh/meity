@@ -15,6 +15,14 @@ export default function PmQuoteForm() {
   const [loading, setLoading] = useState(false);
   const [loaded, setLoaded] = useState(false);
 
+  const [message, setMessage] = useState('');
+  const [messageType, setMessageType] = useState('');
+
+  setTimeout(() => {
+    setMessage('');
+    setMessageType('');
+  }, 3000);
+
   const toYMD = (val) => {
     if (!val) return '';
 
@@ -76,6 +84,9 @@ export default function PmQuoteForm() {
   const onSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
+    setMessage('');
+    setMessageType('');
+
     try {
       const url = form.id
         ? `/api/adm/pm-quotes/${form.id}`
@@ -92,10 +103,29 @@ export default function PmQuoteForm() {
         },
         body: JSON.stringify(payload)
       });
-      if (res.ok) {
-        await load();
-        await syncHomeData();
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.message || data.error || 'Something went wrong!');
       }
+
+      await syncHomeData();
+      await load();
+
+      setMessage(
+        form.id
+          ? 'PM Quote updated successfully!'
+          : 'PM Quote created successfully!'
+      );
+      setMessageType('success');
+
+    } catch (error) {
+      console.error('PM Quote Error:', error);
+
+      setMessage(error.message || 'Failed to save PM Quote!');
+      setMessageType('error');
+
     } finally {
       setLoading(false);
     }
@@ -105,6 +135,17 @@ export default function PmQuoteForm() {
     <div className="space-y-6">
       <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
         <h2 className="text-xl font-semibold mb-4">PM Quote</h2>
+        {message && (
+          <div
+            className={`mb-4 p-3 rounded-lg text-sm font-medium ${
+              messageType === 'success'
+                ? 'bg-green-100 text-green-700 border border-green-300'
+                : 'bg-red-100 text-red-700 border border-red-300'
+            }`}
+          >
+            {message}
+          </div>
+        )}
         <form onSubmit={onSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="md:col-span-2">
             <label className="block text-sm text-gray-600 mb-1">Quote Text</label>
