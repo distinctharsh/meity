@@ -49,9 +49,9 @@
       "author": "PM’s address on the 17th Civil Services Day",
       "image_url": "/images/pm/pm-modi.jpg",
       "event_url": "https://www.pmindia.gov.in/en/news_updates/pms-address-on-the-17th-civil-services-day/?comment=disable",
-      "quote_date": "2025-04-17T18:30:00.000Z",
+      "quote_date": "2025-05-15",
       "created_at": "2025-10-14T07:45:11.000Z",
-      "updated_at": "2026-11-25T12:01:37.000Z"
+      "updated_at": "2026-12-07T09:27:57.000Z"
     }
   ],
   "aboutSection": null,
@@ -279,13 +279,6 @@
       "nav_link": "/report_document/files-1796378391628-294634464.pdf"
     },
     {
-      "id": 1,
-      "title": "Council of ministers with Portfolios",
-      "file_url": "/report_document/councilofministers/english/1_Upload_4295.pdf",
-      "nav_name": "Council of Ministers - Portfolio Allocations",
-      "nav_link": "/report_document/councilofministers/english/1_Upload_4295.pdf"
-    },
-    {
       "id": 7,
       "title": "Cabinet Committees",
       "file_url": "/report_document/cabinetcommittees/english/1_Upload_4300.pdf",
@@ -298,6 +291,13 @@
       "file_url": "/report_document/changeinportfolio/english/1_Upload_4297.pdf",
       "nav_name": "Council of Ministers - Portfolio Allocations",
       "nav_link": "/report_document/changeinportfolio/english/1_Upload_4297.pdf"
+    },
+    {
+      "id": 15,
+      "title": "Order dated 05/05/2025",
+      "file_url": "/report_document/allocationbusinessrule/amendment/english/1_Upload_4047.pdf",
+      "nav_name": "Rules of Business",
+      "nav_link": "/report_document/allocationbusinessrule/amendment/english/1_Upload_4047.pdf"
     }
   ],
   "partnerLogos": [
