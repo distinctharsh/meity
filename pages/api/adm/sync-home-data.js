@@ -22,7 +22,7 @@ export default async function handler(req, res) {
     ] = await Promise.all([
       connection.execute('SELECT * FROM hero_slides WHERE is_active = 1 ORDER BY display_order ASC'),
       connection.execute('SELECT * FROM announcements WHERE is_active = 1 ORDER BY created_at DESC'),
-      connection.execute('SELECT * FROM pm_quotes'),
+      connection.execute(` SELECT id, quote_text, author, image_url, event_url, DATE_FORMAT(quote_date, '%Y-%m-%d') AS quote_date, created_at, updated_at FROM pm_quotes `),
       connection.execute('SELECT * FROM offerings WHERE is_active = 1 ORDER BY display_order ASC'),
       connection.execute('SELECT * FROM whats_new WHERE is_active = 1 ORDER BY display_order ASC'),
       connection.execute('SELECT * FROM important_links WHERE is_active = 1 ORDER BY display_order ASC'),

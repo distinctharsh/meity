@@ -4,6 +4,25 @@ import { logAuditAction } from '../logger';
 
 const JWT_SECRET = process.env.JWT_SECRET;
 
+function normalizeDate(value) {
+  if (!value) {
+    const d = new Date();
+    return [
+      d.getFullYear(),
+      String(d.getMonth() + 1).padStart(2, '0'),
+      String(d.getDate()).padStart(2, '0')
+    ].join('-');
+  }
+
+  const date = String(value).trim();
+
+  if (/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    return date;
+  }
+
+  throw new Error('Invalid quote_date format');
+}
+
 function getLoggedInUser(req) {
   const token = req.cookies?.cms_token;
   if (!token || !JWT_SECRET) return { userId: null, username: 'System Admin' };
@@ -22,7 +41,19 @@ export default async function handler(req, res) {
       res.setHeader('Pragma', 'no-cache');
       res.setHeader('Expires', '0');
       res.setHeader('Surrogate-Control', 'no-store');
-      const [rows] = await pool.query('SELECT id, quote_text, author, image_url, event_url, quote_date, updated_at FROM pm_quotes ORDER BY updated_at DESC, created_at DESC LIMIT 1');
+      const [rows] = await pool.query(`
+        SELECT
+          id,
+          quote_text,
+          author,
+          image_url,
+          event_url,
+          DATE_FORMAT(quote_date, '%Y-%m-%d') AS quote_date,
+          updated_at
+        FROM pm_quotes
+        ORDER BY updated_at DESC, created_at DESC
+        LIMIT 1
+      `);
       res.status(200).json(rows[0] || null);
     } catch (error) {
       console.error('Error fetching PM quote:', error);
@@ -34,7 +65,7 @@ export default async function handler(req, res) {
       if (!quote_text || quote_text.toString().trim() === '') {
         return res.status(400).json({ message: 'quote_text is required' });
       }
-      const today = new Date().toISOString().slice(0, 10);
+      const finalDate = normalizeDate(quote_date);
       const [rows] = await pool.query('SELECT id FROM pm_quotes ORDER BY updated_at DESC, created_at DESC LIMIT 1');
       
       const { userId, username } = getLoggedInUser(req);
@@ -43,7 +74,7 @@ export default async function handler(req, res) {
         const id = rows[0].id;
         await pool.query(
           'UPDATE pm_quotes SET quote_text = ?, author = ?, image_url = ?, event_url = ?, quote_date = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?',
-          [quote_text, author || 'Prime Minister', image_url || null, event_url || null, (quote_date && String(quote_date).trim() !== '' ? quote_date : today), id]
+          [quote_text, author || 'Prime Minister', image_url || null, event_url || null, finalDate, id]
         );
 
         await logAuditAction(
@@ -60,7 +91,7 @@ export default async function handler(req, res) {
       } else {
         const [result] = await pool.query(
           'INSERT INTO pm_quotes (quote_text, author, image_url, event_url, quote_date) VALUES (?, ?, ?, ?, ?)',
-          [quote_text, author || 'Prime Minister', image_url || null, event_url || null, (quote_date && String(quote_date).trim() !== '' ? quote_date : today)]
+          [quote_text, author || 'Prime Minister', image_url || null, event_url || null, finalDate]
         );
 
         await logAuditAction(

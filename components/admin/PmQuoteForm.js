@@ -2,7 +2,14 @@ import { useEffect, useState } from 'react';
 import { syncHomeData } from '@/utils/api';
 
 export default function PmQuoteForm() {
-  const today = new Date().toISOString().slice(0,10);
+  const today = (() => {
+    const d = new Date();
+    return [
+      d.getFullYear(),
+      String(d.getMonth() + 1).padStart(2, '0'),
+      String(d.getDate()).padStart(2, '0')
+    ].join('-');
+  })();
   const empty = { id: null, quote_text: '', author: 'Prime Minister', image_url: '', event_url: '', quote_date: today };
   const [form, setForm] = useState(empty);
   const [loading, setLoading] = useState(false);
@@ -10,27 +17,21 @@ export default function PmQuoteForm() {
 
   const toYMD = (val) => {
     if (!val) return '';
-    try {
-      if (val instanceof Date) {
-        const d = val;
-        const y = d.getUTCFullYear();
-        const m = String(d.getUTCMonth()+1).padStart(2,'0');
-        const dd = String(d.getUTCDate()).padStart(2,'0');
-        return `${y}-${m}-${dd}`;
-      }
-      const s = String(val);
-      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
-      const d2 = new Date(s);
-      if (!isNaN(d2.getTime())) {
-        const y = d2.getUTCFullYear();
-        const m = String(d2.getUTCMonth()+1).padStart(2,'0');
-        const dd = String(d2.getUTCDate()).padStart(2,'0');
-        return `${y}-${m}-${dd}`;
-      }
-      return s;
-    } catch { return String(val); }
-  };
 
+    if (val instanceof Date) {
+      const y = val.getFullYear();
+      const m = String(val.getMonth() + 1).padStart(2, '0');
+      const d = String(val.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+    const s = String(val).trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) {
+      return s;
+    } const match = s.match(/^(\d{4}-\d{2}-\d{2})/);
+    if (match) return match[1];
+    return s;
+  };
+  
   const formatDDMMYYYY = (val) => {
     if (!val) return '';
     try {
