@@ -1,6 +1,7 @@
 import pool from '@/lib/db';
 import fs from 'fs';
 import path from 'path';
+import { getRecentDocs } from '../recent-reports';
 
 // 1. Log Login / Logout / Failed Login
 export async function logAuditTrail(req, userId, username, action) {
@@ -46,25 +47,7 @@ async function syncFooterJson() {
 
 async function syncRecentDocs() {
   try {
-    const [rows] = await pool.query(`
-      SELECT
-        r.id,
-        rf.original_name AS title,
-        rf.file_url,
-        n.name AS nav_name,
-        n.link AS nav_link
-    FROM report_files rf
-    INNER JOIN reports r
-        ON r.id = rf.report_id
-    LEFT JOIN navigation_items n
-        ON n.id = r.nav_item_id
-    WHERE r.is_active = 1
-      AND rf.is_active = 1
-      AND rf.publish_date >= MAKEDATE(YEAR(CURDATE()) - 1, 1)
-      AND rf.publish_date <  MAKEDATE(YEAR(CURDATE()) + 1, 1)
-    ORDER BY rf.created_at DESC
-    LIMIT 4;
-    `);
+    const rows = await getRecentDocs();
 
     const filePath = path.join(process.cwd(), 'lib', 'homeData.json');
 
@@ -82,7 +65,6 @@ async function syncRecentDocs() {
       'utf8'
     );
 
-    console.log('RecentDocs synced successfully');
 
   } catch (err) {
     console.error('RecentDocs sync error:', err);
@@ -120,7 +102,8 @@ export async function logAuditAction(req, userId, username, module, actionType, 
 
     if (
       moduleName === 'reports' ||
-      moduleName === 'report_files'
+      moduleName === 'report_files' ||
+      moduleName === 'rti_items'
     ) {
       await syncRecentDocs();
     }

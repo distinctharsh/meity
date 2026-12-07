@@ -1,13 +1,9 @@
-// pages/api/recent-reports.js
 import pool from '@/lib/db';
 
-export default async function handler(req, res) {
-  if (req.method !== 'GET') {
-    return res.status(405).json({ message: 'Method not allowed' });
-  }
-
+export async function getRecentDocs() {
   try {
-    const query = `
+
+    const [rows] = await pool.query(`
       SELECT
     r.id,
     rf.original_name AS title,
@@ -24,9 +20,23 @@ WHERE r.is_active = 1
   AND rf.publish_date <  MAKEDATE(YEAR(CURDATE()) + 1, 1)
 ORDER BY rf.created_at DESC
 LIMIT 4;
-    `;
+    `);
 
-    const [rows] = await pool.query(query);
+    return rows || [];
+  } catch (error) {
+    throw error;
+  }
+}
+
+export default async function handler(req, res) {
+  if (req.method !== 'GET') {
+    return res.status(405).json({
+      message: 'Method not allowed'
+    });
+  }
+
+  try {
+    const rows = await getRecentDocs();
     return res.status(200).json(rows);
   } catch (error) {
     console.error('Error fetching recent reports:', error);

@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import pool from '@/lib/db';
+import { getRecentDocs } from '../recent-reports';
 
 export default async function handler(req, res) {
   if (req.method !== 'GET' && req.method !== 'POST') {
@@ -17,7 +18,7 @@ export default async function handler(req, res) {
       [offerings],
       [whatsNew],
       [importantLinks],
-      [recentDocs],
+      recentDocs,
       [partnerLogos]
     ] = await Promise.all([
       connection.execute('SELECT * FROM hero_slides WHERE is_active = 1 ORDER BY display_order ASC'),
@@ -26,25 +27,7 @@ export default async function handler(req, res) {
       connection.execute('SELECT * FROM offerings WHERE is_active = 1 ORDER BY display_order ASC'),
       connection.execute('SELECT * FROM whats_new WHERE is_active = 1 ORDER BY display_order ASC'),
       connection.execute('SELECT * FROM important_links WHERE is_active = 1 ORDER BY display_order ASC'),
-      connection.execute(`
-        SELECT
-            r.id,
-            rf.original_name AS title,
-            rf.file_url,
-            n.name AS nav_name,
-            rf.file_url AS nav_link
-        FROM report_files rf
-        INNER JOIN reports r
-            ON r.id = rf.report_id
-        LEFT JOIN navigation_items n
-            ON n.id = r.nav_item_id
-        WHERE r.is_active = 1
-          AND rf.is_active = 1
-          AND rf.publish_date >= MAKEDATE(YEAR(CURDATE()) - 1, 1)
-          AND rf.publish_date <  MAKEDATE(YEAR(CURDATE()) + 1, 1) and n.name is not null
-        ORDER BY rf.created_at DESC
-        LIMIT 4;
-      `),
+      getRecentDocs().then(rows => {return rows;}),
       connection.execute('SELECT * FROM partner_logos WHERE is_active = 1 ORDER BY display_order ASC')
     ]);
 
