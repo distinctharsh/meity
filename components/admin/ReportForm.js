@@ -173,6 +173,7 @@ export default function ReportForm({ initial, onCancel, onSaved }) {
       }
       const payload = {
         ...form,
+        publish_date: form.publish_date || new Date().toISOString().slice(0, 10),
         year: form.year ? Number(form.year) : null,
         display_order: form.display_order === '' ? null : Number(form.display_order),
         is_active: form.status === 1, 
@@ -290,7 +291,7 @@ export default function ReportForm({ initial, onCancel, onSaved }) {
         newFiles.forEach(f => {
           if (f.file_url) {
             newTitles[f.file_url] = f.original_name || '';
-            newDates[f.file_url] = '';
+            newDates[f.file_url] = new Date().toISOString().slice(0, 10);
           }
         });
         setFileTitles(prev => ({ ...prev, ...newTitles }));
@@ -309,7 +310,7 @@ export default function ReportForm({ initial, onCancel, onSaved }) {
           }
         }
         // Set the new file URL
-        if (up[0]?.file_path) setForm(p => ({ ...p, file_url: up[0].file_path }));
+        if (up[0]?.file_path) {setForm(p => ({ ...p, file_url: up[0].file_path, publish_date: p.publish_date || new Date().toISOString().slice(0, 10) }));}
       }
       setSelectedFiles([]);
     } catch (err) {

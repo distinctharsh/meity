@@ -16,30 +16,39 @@
       "display_order": 1,
       "is_active": 1,
       "created_at": "2026-10-12T16:07:24.000Z",
-      "updated_at": "2026-11-25T11:56:20.000Z"
+      "updated_at": "2026-12-08T05:51:33.000Z"
+    },
+    {
+      "id": 67,
+      "image_url": "/uploads/general/1796709076513-vyfr8s4f66.jpeg",
+      "link_url": "",
+      "display_order": 2,
+      "is_active": 1,
+      "created_at": "2026-12-08T05:51:19.000Z",
+      "updated_at": "2026-12-08T05:51:33.000Z"
     },
     {
       "id": 16,
       "image_url": "/uploads/media/1791821229697_zndijy.jpeg",
       "link_url": "",
-      "display_order": 2,
+      "display_order": 3,
       "is_active": 1,
       "created_at": "2026-10-12T16:07:14.000Z",
-      "updated_at": "2026-11-25T11:56:24.000Z"
+      "updated_at": "2026-12-08T05:51:32.000Z"
     }
   ],
   "announcements": [
     {
       "id": 8,
       "title": "test2",
-      "link_url": null,
+      "link_url": "https://distinctharsh.com",
       "link_text": null,
       "is_active": 1,
-      "start_date": "2026-11-19T18:30:00.000Z",
-      "end_date": "2026-11-23T18:30:00.000Z",
+      "start_date": "2026-11-18T18:30:00.000Z",
+      "end_date": "2026-11-22T18:30:00.000Z",
       "display_order": 0,
       "created_at": "2026-11-18T05:43:35.000Z",
-      "updated_at": "2026-11-19T09:19:26.000Z"
+      "updated_at": "2026-12-08T05:52:41.000Z"
     }
   ],
   "pmQuotes": [
@@ -51,7 +60,7 @@
       "event_url": "https://www.pmindia.gov.in/en/news_updates/pms-address-on-the-17th-civil-services-day/?comment=disable",
       "quote_date": "2025-05-15",
       "created_at": "2025-10-14T07:45:11.000Z",
-      "updated_at": "2026-12-07T09:27:57.000Z"
+      "updated_at": "2026-12-08T05:52:03.000Z"
     }
   ],
   "aboutSection": null,
@@ -272,32 +281,40 @@
   ],
   "recentDocs": [
     {
-      "id": 193,
-      "title": "Complaint Redressal Ticketing (CRT) System.pdf",
-      "file_url": "/report_document/files-1796378391628-294634464.pdf",
-      "nav_name": "Council of Ministers - Portfolio Allocations",
-      "nav_link": "/report_document/files-1796378391628-294634464.pdf"
+      "id": 391,
+      "title": "Quaterrul;y Report",
+      "file_url": "/report_document/file-1796646168361-548489099.pdf",
+      "nav_name": null,
+      "nav_link": null,
+      "document_date": "2026-12-07T12:22:50.000Z",
+      "source_type": "rti"
     },
     {
-      "id": 7,
-      "title": "Cabinet Committees",
-      "file_url": "/report_document/cabinetcommittees/english/1_Upload_4300.pdf",
-      "nav_name": "Cabinet Committees - Compositions",
-      "nav_link": "/report_document/cabinetcommittees/english/1_Upload_4300.pdf"
+      "id": 390,
+      "title": "Organization Chart",
+      "file_url": "/report_document/file-1796645998049-208041685.pdf",
+      "nav_name": null,
+      "nav_link": null,
+      "document_date": "2026-12-07T12:19:59.000Z",
+      "source_type": "rti"
     },
     {
-      "id": 5,
-      "title": "1/34/1/2026-Cab. dated",
-      "file_url": "/report_document/changeinportfolio/english/1_Upload_4297.pdf",
-      "nav_name": "Council of Ministers - Portfolio Allocations",
-      "nav_link": "/report_document/changeinportfolio/english/1_Upload_4297.pdf"
-    },
-    {
-      "id": 15,
-      "title": "Order dated 05/05/2025",
-      "file_url": "/report_document/allocationbusinessrule/amendment/english/1_Upload_4047.pdf",
+      "id": 16715,
+      "title": "a.pdf",
+      "file_url": "/report_document/files-1796645561844-729912930.pdf",
       "nav_name": "Rules of Business",
-      "nav_link": "/report_document/allocationbusinessrule/amendment/english/1_Upload_4047.pdf"
+      "nav_link": "/documents/rules-of-business",
+      "document_date": "2026-12-06T18:30:00.000Z",
+      "source_type": "report"
+    },
+    {
+      "id": 16716,
+      "title": "Observations.pdf",
+      "file_url": "/report_document/files-1796645561848-863518222.pdf",
+      "nav_name": "Rules of Business",
+      "nav_link": "/documents/rules-of-business",
+      "document_date": "2026-12-06T18:30:00.000Z",
+      "source_type": "report"
     }
   ],
   "partnerLogos": [

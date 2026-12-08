@@ -34,7 +34,7 @@ export default async function handler(req, res) {
       // Insert new files
       const insertPromises = files.map(file => {
         return pool.query(
-          'INSERT INTO report_files (report_id, original_name, file_url, file_type, file_size, publish_date) VALUES (?, ?, ?, ?, ?, ?)',
+          'INSERT INTO report_files (report_id, original_name, file_url, file_type, file_size, publish_date) VALUES (?, ?, ?, ?, ?, COALESCE(?, CURRENT_TIMESTAMP))',
           [id, file.original_name, file.file_url, file.file_type, file.file_size, file.publish_date || null]
         );
       });
