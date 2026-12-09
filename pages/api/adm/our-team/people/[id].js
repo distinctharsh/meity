@@ -28,7 +28,7 @@ export default async function handler(req, res) {
       console.error('Get person error', e);
       return res.status(500).json({ message: 'Internal server error' });
     }
-  } else if (req.method === 'POST' && req.body.action === 'update') {
+  } else if (req.method === 'POST' && (!req.body.action || req.body.action === 'update')) {
     try {
       const { section_id, name, designation, address, display_order, is_active } = req.body || {};
       const fields = [];

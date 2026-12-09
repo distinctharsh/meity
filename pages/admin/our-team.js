@@ -14,6 +14,27 @@ export default function AdminOurTeamPage() {
   const [contacts, setContacts] = useState([]);
   const [loadingStruct, setLoadingStruct] = useState(false);
 
+  const syncOurTeam = async () => {
+    try {
+      const res = await fetch('/api/adm/sync-our-team', {
+        method: 'POST',
+      });
+
+      const data = await res.json();
+
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || 'Sync failed');
+      }
+
+      console.log('Our Team JSON synced:', data.counts);
+      return true;
+    } catch (error) {
+      console.error('Our Team sync failed:', error);
+      return false;
+    }
+  };
+
+
   const load = async () => {
     try {
       setLoading(true);
@@ -126,6 +147,7 @@ export default function AdminOurTeamPage() {
     if (!res.ok) {
       alert('Delete failed');
     } else {
+      await syncOurTeam();
       await load();
     }
   };
@@ -295,6 +317,15 @@ function OurTeamForm({ initial, onCancel, onSaved }) {
         }),
       });
       if (!res.ok) throw new Error('Save failed');
+
+      const syncRes = await fetch('/api/adm/sync-our-team', {
+        method: 'POST',
+      });
+
+      if (!syncRes.ok) {
+        console.error('Our Team sync failed');
+      }
+
       onSaved && onSaved();
     } catch (e) {
       alert(e.message || 'Save failed');
@@ -409,6 +440,11 @@ function SectionsManager({ sections, reload }) {
     const method = 'POST';
     const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     if (!res.ok) return alert('Save failed');
+
+    await fetch('/api/adm/sync-our-team', {
+      method: 'POST',
+    });
+
     setShow(false);
     await reload();
   };
@@ -422,6 +458,11 @@ function SectionsManager({ sections, reload }) {
     });
 
     if (!res.ok) return alert('Delete failed');
+
+    await fetch('/api/adm/sync-our-team', {
+      method: 'POST',
+    });
+
     await reload();
   };
 
@@ -555,6 +596,10 @@ function PeopleManager({ sections, people, contacts, reload }) {
           await fetch('/api/adm/our-team/contacts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ person_id: editing.id, type: ct.type, value: ct.value }) });
         }
       }
+      await fetch('/api/adm/sync-our-team', {
+        method: 'POST',
+      });
+
       setShow(false);
       setEditing(null);
       await reload();
@@ -573,6 +618,11 @@ function PeopleManager({ sections, people, contacts, reload }) {
     });
 
     if (!r.ok) return alert('Delete failed');
+
+    await fetch('/api/adm/sync-our-team', {
+      method: 'POST',
+    });
+
     await reload();
   };
 
