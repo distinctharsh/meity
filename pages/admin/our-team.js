@@ -1,6 +1,16 @@
 import { useEffect, useState } from 'react';
 import AdminLayout from '@/components/admin/AdminLayout';
 
+const obfuscateEmail = (email) => {
+  if (!email) return '';
+
+  return email
+    .trim()
+    .replace(/@/g, '[at]')
+    .replace(/\./g, '[dot]');
+};
+
+
 export default function AdminOurTeamPage() {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -204,7 +214,7 @@ export default function AdminOurTeamPage() {
               <h2 className="text-lg font-semibold text-gray-900">Members</h2>
               <span className="text-sm text-gray-500">Total: {items.length}</span>
             </div>
-            <div className="overflow-x-auto">
+            <div className="max-h-[350px] overflow-auto">
               <table id="our-team-table" className="min-w-full divide-y divide-gray-200 table-fixed">
                 <thead className="bg-gray-50">
                   <tr>
@@ -299,7 +309,7 @@ function OurTeamForm({ initial, onCancel, onSaved }) {
           name: form.name,
           designation: form.designation,
           photo_url: form.photo_url,
-          email: form.email,
+          email: obfuscateEmail(form.email),
           phone_primary: form.phone_primary,
           phone_secondary: form.phone_secondary,
           profile_url: form.profile_url,
@@ -309,8 +319,8 @@ function OurTeamForm({ initial, onCancel, onSaved }) {
           office_designation: form.office_designation,
           office_phone1: form.office_phone1,
           office_phone2: form.office_phone2,
-          office_email1: form.office_email1,
-          office_email2: form.office_email2,
+          office_email1: obfuscateEmail(form.office_email1),
+          office_email2: obfuscateEmail(form.office_email2),
           office_fax: form.office_fax,
           display_order: form.display_order === '' ? undefined : Number(form.display_order),
           is_active: form.is_active,
@@ -479,7 +489,7 @@ function SectionsManager({ sections, reload }) {
           <span aria-hidden="true" className="material-symbols-outlined">add</span>
         </button>
       </div>
-      <div className="overflow-x-auto bg-white rounded-lg shadow">
+      <div className="max-h-[300px] overflow-auto bg-white rounded-lg shadow">
         <table className="min-w-full divide-y divide-gray-200">
           <thead className="bg-gray-50">
             <tr>
@@ -578,7 +588,7 @@ function PeopleManager({ sections, people, contacts, reload }) {
         const { id } = await r.json();
         for (const ct of form.contacts) {
           if (!ct.type || !ct.value) continue;
-          await fetch('/api/adm/our-team/contacts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ person_id: id, type: ct.type, value: ct.value }) });
+          await fetch('/api/adm/our-team/contacts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ person_id: id, type: ct.type, value: ct.type === 'email' ? obfuscateEmail(ct.value) : ct.value }) });
         }
       } else {
         const r = await fetch(`/api/adm/our-team/people/${editing.id}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(base) });
@@ -593,7 +603,11 @@ function PeopleManager({ sections, people, contacts, reload }) {
         }
         for (const ct of form.contacts) {
           if (!ct.type || !ct.value) continue;
-          await fetch('/api/adm/our-team/contacts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ person_id: editing.id, type: ct.type, value: ct.value }) });
+          await fetch('/api/adm/our-team/contacts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
+            person_id: editing.id,
+            type: ct.type,
+            value: ct.type === 'email' ? obfuscateEmail(ct.value) : ct.value
+          }) });
         }
       }
       await fetch('/api/adm/sync-our-team', {
@@ -639,7 +653,7 @@ function PeopleManager({ sections, people, contacts, reload }) {
           <span aria-hidden="true" className="material-symbols-outlined">add</span>
         </button>
       </div>
-      <div className="overflow-x-auto bg-white rounded-lg shadow">
+      <div className="max-h-[350px] overflow-auto bg-white rounded-lg shadow">
         <table className="min-w-full divide-y divide-gray-200">
           <thead className="bg-gray-50">
             <tr>

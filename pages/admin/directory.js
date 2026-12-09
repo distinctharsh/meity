@@ -283,12 +283,21 @@ function DirectoryForm({ initial, onSaved, onCancel }) {
     e.preventDefault();
     setSaving(true);
     try {
+      const formattedEmails = form.emails
+      .split(',')
+      .map(email =>
+        email.trim()
+          .replace(/@/g, '[at]')
+          .replace(/\./g, '[dot]')
+      )
+      .join(', ');
+
       const body = {
         role: form.role,
         name: form.name,
         tags: form.tags,
         phones: form.phones,
-        emails: form.emails,
+        emails: formattedEmails,
         address: form.address,
         display_order: form.display_order === "" ? undefined : Number(form.display_order),
         is_active: !!form.is_active,

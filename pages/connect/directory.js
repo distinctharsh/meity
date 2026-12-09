@@ -61,11 +61,11 @@ export default function DirectoryPage() {
       let name = String(r.name || "").trim();
       
       if (isHindi) {
-        name = name.replace(/^(श्री|श्रीमती|डॉ\.|डाॉ\.)\s*/, "");
+        name = name.replace(/^(श्रीमान|श्री|श्रीमती|श्रीमति|सुश्री|कुमारी|डॉ\.?|डाॉ\.?|डॉक्टर)\s*/u, "");
         return name.startsWith(alpha);
       }
-      
-      name = name.replace(/^(Mr\.|Mrs\.|Ms\.|Dr\.)\s*/i, "");
+
+      name = name.replace(/^(Shri|Shr\.|Smt\.|Shreemati|Mr\.|Mrs\.|Ms\.|Dr\.|Prof\.)\s*/i, "");
       return name.toUpperCase().startsWith(alpha);
     });
   }, [results, alpha, isHindi]);
