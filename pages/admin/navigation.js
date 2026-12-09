@@ -267,7 +267,6 @@ export default function NavigationManagement() {
 }
 
 const NavigationForm = ({ item, navigationItems, onSubmit, onCancel }) => {
-  const linkInputRef = useRef(null);
   const prevNameRef = useRef('');
   const [formData, setFormData] = useState({
     name: '',
@@ -289,33 +288,23 @@ const NavigationForm = ({ item, navigationItems, onSubmit, onCancel }) => {
         is_show: item.is_show !== undefined ? item.is_show : true
       });
       prevNameRef.current = item.name || '';
+    } else {
+      setFormData({
+        name: '',
+        link: '',
+        parent_id: null,
+        display_order: 0,
+        is_active: true,
+        is_show: true
+      });
+
+      prevNameRef.current = '';
     }
   }, [item]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     await onSubmit(formData);
-  };
-
-  const handleLinkPaste = (e) => {
-    const base = getEffectiveParentBase(formData.parent_id);
-    if (!base) return; // allow default when no parent
-    const text = (e.clipboardData || window.clipboardData).getData('text');
-    if (typeof text !== 'string') return;
-    e.preventDefault();
-    const parentNoSlash = base.replace(/\/$/, '');
-    const stripped = text
-      .replace(new RegExp('^' + parentNoSlash.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\/'), '')
-      .replace(/^\//, '');
-    const combined = joinParentChild(base, stripped);
-    // Update state and input value, move caret to end
-    setFormData((prev) => ({ ...prev, link: combined }));
-    setTimeout(() => {
-      if (linkInputRef.current) {
-        const caret = combined.length;
-        linkInputRef.current.setSelectionRange(caret, caret);
-      }
-    }, 0);
   };
 
   const getEffectiveParentBase = (parentId) => {
@@ -355,100 +344,44 @@ const NavigationForm = ({ item, navigationItems, onSubmit, onCancel }) => {
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
-    // Pre-compute parent link if parent_id is changing to drive focus/selection after state update
-    const parentForFocus = name === 'parent_id' ? getParentById(value) : null;
-    const parentLinkForFocus = parentForFocus?.link || '';
     setFormData(prev => {
       let next = { ...prev, [name]: type === 'checkbox' ? checked : value };
-      if (name === 'parent_id') {
+      if (name === 'parent_id' && !item) {
         const effectiveParent = getEffectiveParentBase(value) || '/';
-        // If a name is already present, append its slug to the parent prefix.
         const childSlug = slugify(prev.name || '');
         next.link = joinParentChild(effectiveParent, childSlug);
       }
       if (name === 'link') {
-        // When typing link, if a parent is selected and it's not an external URL, keep parent prefix
-        const effectiveParent = getEffectiveParentBase(prev.parent_id);
-        if (effectiveParent && !isExternal(value)) {
-          const parentNoSlash = effectiveParent.replace(/\/$/, '');
-          const stripped = String(value || '')
-            .replace(new RegExp('^' + parentNoSlash.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\/'), '')
-            .replace(/^\//, '');
-          next.link = joinParentChild(effectiveParent, stripped);
-        } else if (!isExternal(value)) {
-          next.link = ensureLeadingSlash(value);
-        }
+        next.link = value;
       }
 
-      // If admin is editing the `name` field, auto-generate the child slug when appropriate.
-      if (name === 'name') {
+      //  auto-generate 
+      if (name === 'name' && !item) {
         const newName = String(value || '');
         const newSlug = slugify(newName);
-        const prevSlug = slugify(prevNameRef.current || '');
-        const effectiveParent = getEffectiveParentBase(prev.parent_id) || '';
-        const parentNoSlash = (effectiveParent || '').replace(/\/$/, '');
-        const currentLink = String(prev.link || next.link || '');
+        const previousSlug = slugify(prevNameRef.current || '');
+        const effectiveParent = getEffectiveParentBase(prev.parent_id) || '/';
+        const currentLink = String(prev.link || '');
+        const parentBase = joinParentChild(effectiveParent, '');
+        const parentPrefix = parentBase.replace(/\/$/, '');
         let currentChildPart = currentLink;
-        if (parentNoSlash && currentLink.startsWith(parentNoSlash)) {
-          currentChildPart = currentLink.replace(new RegExp('^' + parentNoSlash.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\/'), '');
+        if (parentPrefix && currentLink.startsWith(parentPrefix)) {
+          currentChildPart = currentLink
+            .slice(parentPrefix.length)
+            .replace(/^\//, '');
         } else {
           currentChildPart = currentLink.replace(/^\//, '');
         }
 
-        // Update link if it's empty, or equals previous auto-generated slug, or only parent prefix
-        const shouldUpdate = !currentLink || currentChildPart === '' || currentChildPart === prevSlug;
+        const shouldUpdate = !currentLink || currentChildPart === '' || currentChildPart === previousSlug;
         if (shouldUpdate) {
-          next.link = joinParentChild(effectiveParent || '/', newSlug);
+          next.link = joinParentChild(effectiveParent, newSlug);
         }
-        // schedule prevName update
-        setTimeout(() => { prevNameRef.current = newName; }, 0);
+        prevNameRef.current = newName;
       }
 
       return next;
     });
-    if (name === 'parent_id' && parentLinkForFocus) {
-      // Focus the Link input and move cursor to end so admin can continue typing child path
-      const preset = joinParentChild(getEffectiveParentBase(value) || parentLinkForFocus, '');
-      setTimeout(() => {
-        if (linkInputRef.current) {
-          linkInputRef.current.focus();
-          try {
-            const caret = preset.length;
-            linkInputRef.current.setSelectionRange(caret, caret);
-          } catch (_) { }
-        }
-      }, 0);
-    }
-  };
-
-  const guardCaretAtPrefix = () => {
-    const base = getEffectiveParentBase(formData.parent_id);
-    if (!base || !linkInputRef.current) return;
-    const prefix = joinParentChild(base, '');
-    try {
-      const start = linkInputRef.current.selectionStart ?? 0;
-      const end = linkInputRef.current.selectionEnd ?? 0;
-      const guard = prefix.length;
-      if (start < guard || end < guard) {
-        linkInputRef.current.setSelectionRange(guard, guard);
-      }
-    } catch (_) { }
-  };
-
-  const handleLinkKeyDown = (e) => {
-    const base = getEffectiveParentBase(formData.parent_id);
-    if (!base) return;
-    const prefix = joinParentChild(base, '');
-    const guard = prefix.length;
-    const input = linkInputRef.current;
-    if (!input) return;
-    const start = input.selectionStart ?? 0;
-    const end = input.selectionEnd ?? 0;
-    // Prevent deleting any part of the prefix
-    if ((e.key === 'Backspace' && start <= guard) || (e.key === 'Delete' && end < guard)) {
-      e.preventDefault();
-      input.setSelectionRange(guard, guard);
-    }
   };
 
   const topLevelItems = navigationItems.filter(item => !item.parent_id);
@@ -504,15 +437,13 @@ const NavigationForm = ({ item, navigationItems, onSubmit, onCancel }) => {
               name="link"
               value={formData.link}
               onChange={handleChange}
-              ref={linkInputRef}
-              onKeyDown={handleLinkKeyDown}
-              onFocus={guardCaretAtPrefix}
-              onClick={guardCaretAtPrefix}
-              onMouseUp={guardCaretAtPrefix}
               className="mt-1 block w-full border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm bg-white px-3 py-2.5 placeholder-gray-400"
-              placeholder="Type child part, e.g. team (parent prefix auto-added)"
+              placeholder="Enter complete URL"
             />
-            <p className="text-xs text-gray-500 mt-1">If a parent is selected, we’ll prefix its link automatically. External URLs are kept as is.</p>
+            <p className="text-xs text-gray-500 mt-1">
+              You can edit the complete URL, including the parent path.
+              External URLs are also supported.
+            </p>
           </div>
           <div>
             <div>
