@@ -8,6 +8,7 @@ export default function WhatsNewForm({ item, onSubmit, onCancel }) {
     external_url: item?.external_url || '',
     is_active: item?.is_active !== undefined ? item.is_active : 1,
     is_key_document: Number(item?.is_key_document ?? 0),
+    display_order: item?.display_order ?? 0,
   });
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState('');
@@ -115,6 +116,22 @@ export default function WhatsNewForm({ item, onSubmit, onCancel }) {
           onChange={handleInputChange}
           className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
           placeholder="Enter title"
+          required
+        />
+      </div>
+
+      <div>
+        <label htmlFor="display_order" className="block text-sm font-medium text-gray-700 mb-1">
+          Display Order *
+        </label>
+        <input
+          type="number"
+          id="display_order"
+          name="display_order"
+          value={formData.display_order}
+          onChange={handleInputChange}
+          min="0"
+          className="w-full px-3 py-2 border border-gray-300 rounded-md"
           required
         />
       </div>
@@ -233,7 +250,7 @@ export default function WhatsNewForm({ item, onSubmit, onCancel }) {
           className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
         />
         <label htmlFor="is_active" className="ml-2 text-sm text-gray-700">
-          Active (show in What's New section)
+          Active
         </label>
       </div>
 

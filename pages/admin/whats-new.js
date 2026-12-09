@@ -183,6 +183,9 @@ export default function WhatsNewManagement() {
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Content
                   </th>
+                  <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Category
+                  </th>
                   <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider w-24">
                     Status
                   </th>
@@ -194,7 +197,7 @@ export default function WhatsNewManagement() {
               <tbody className="bg-white divide-y divide-gray-200">
                 {items.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="px-6 py-4 text-center text-sm text-gray-500">
+                    <td colSpan={6} className="px-6 py-4 text-center text-sm text-gray-500">
                       No what&apos;s new items found. Click the "+" button to add a new item.
                     </td>
                   </tr>
@@ -212,34 +215,46 @@ export default function WhatsNewManagement() {
                             ? 'bg-red-100 text-red-800' 
                             : 'bg-blue-100 text-blue-800'
                         }`}>
-                          {item.type === 'pdf' ? '📄 PDF' : '🔗 Link'}
+                          {item.type === 'pdf' ? 'PDF' : 'Link'}
                         </span>
                       </td>
-                      <td className="px-6 py-4">
-                        <div className="text-sm text-gray-900">
-                          {item.type === 'pdf' ? (
+                      <td className="px-6 py-4 max-w-xs">
+                        <div className="text-sm text-gray-900 max-w-xs">
+                          {item.file_url ? (
                             <a
                               href={item.file_url}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="text-blue-600 hover:text-blue-800 flex items-center"
+                              className="text-blue-600 hover:text-blue-800"
                             >
-                              <span className="mr-2">📄</span>
                               View PDF
                             </a>
-                          ) : (
+                          ) : item.external_url ? (
                             <a
                               href={item.external_url}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="text-blue-600 hover:text-blue-800 flex items-center truncate max-w-xs"
+                              className="block text-blue-600 hover:text-blue-800 truncate max-w-xs"
                               title={item.external_url}
                             >
                               <span className="mr-2">🔗</span>
                               {item.external_url}
                             </a>
+                          ) : (
+                            <span className="text-gray-500">No content available</span>
                           )}
                         </div>
+                      </td>
+                      <td className="px-6 py-4 text-center">
+                        <span className={`px-2 py-1 inline-flex text-xs font-semibold rounded-full ${
+                          Number(item.is_key_document) === 1
+                            ? 'bg-purple-100 text-purple-800'
+                            : 'bg-blue-100 text-blue-800'
+                        }`}>
+                          {Number(item.is_key_document) === 1
+                            ? 'Key Document'
+                            : "What's New"}
+                        </span>
                       </td>
                       <td className="px-6 py-4 text-center">
                         <span

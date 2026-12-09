@@ -83,6 +83,19 @@
   ],
   "whatsNew": [
     {
+      "id": 6,
+      "title": "Hindi Pakhwada 2026 in Seva Teerth",
+      "description": null,
+      "type": "pdf",
+      "file_url": "/uploads/general/1796806339852-g8g3dizrwn.pdf",
+      "external_url": null,
+      "display_order": 0,
+      "is_active": 1,
+      "created_at": "2026-10-12T15:48:20.000Z",
+      "updated_at": "2026-12-09T09:13:09.000Z",
+      "is_key_document": 0
+    },
+    {
       "id": 2,
       "title": "Guide on the Art of Delegating Work",
       "description": null,
@@ -92,7 +105,7 @@
       "display_order": 1,
       "is_active": 1,
       "created_at": "2026-10-12T15:45:41.000Z",
-      "updated_at": "2026-10-28T07:45:03.000Z",
+      "updated_at": "2026-12-09T08:51:53.000Z",
       "is_key_document": 0
     },
     {
@@ -107,6 +120,19 @@
       "created_at": "2026-10-12T15:46:04.000Z",
       "updated_at": "2026-10-28T07:42:39.000Z",
       "is_key_document": 0
+    },
+    {
+      "id": 7,
+      "title": "Allocation of Buisness Rules (AOB)",
+      "description": null,
+      "type": "link",
+      "file_url": null,
+      "external_url": "https://staging.cabsec.gov.in/report_document/allocationbusinessrule/completeaobrules/english/1_Upload_4265.pdf",
+      "display_order": 2,
+      "is_active": 1,
+      "created_at": "2026-10-23T11:42:01.000Z",
+      "updated_at": "2026-12-09T07:24:27.000Z",
+      "is_key_document": 1
     },
     {
       "id": 4,
@@ -133,32 +159,6 @@
       "created_at": "2026-10-12T15:47:40.000Z",
       "updated_at": "2026-10-28T07:43:18.000Z",
       "is_key_document": 0
-    },
-    {
-      "id": 6,
-      "title": "Hindi Pakhwada 2026 in Seva Teerth",
-      "description": null,
-      "type": "link",
-      "file_url": null,
-      "external_url": "https://staging.cabsec.gov.in/gallery/photos/4",
-      "display_order": 5,
-      "is_active": 1,
-      "created_at": "2026-10-12T15:48:20.000Z",
-      "updated_at": "2026-10-28T07:43:37.000Z",
-      "is_key_document": 0
-    },
-    {
-      "id": 7,
-      "title": "Allocation of Buisness Rules (AOB)",
-      "description": null,
-      "type": "link",
-      "file_url": null,
-      "external_url": "https://staging.cabsec.gov.in/report_document/allocationbusinessrule/completeaobrules/english/1_Upload_4265.pdf",
-      "display_order": 6,
-      "is_active": 1,
-      "created_at": "2026-10-23T11:42:01.000Z",
-      "updated_at": "2026-10-23T11:43:33.000Z",
-      "is_key_document": 1
     },
     {
       "id": 8,
@@ -281,6 +281,33 @@
   ],
   "recentDocs": [
     {
+      "id": 16719,
+      "title": "files-1760520732952-999865479.pdf",
+      "file_url": "/report_document/files-1796710564221-330878323.pdf",
+      "nav_name": "Council of Ministers - Portfolio Allocations",
+      "nav_link": "/documents/council-of-ministers-portfolio-allocations",
+      "document_date": "2026-12-07T18:30:00.000Z",
+      "source_type": "report"
+    },
+    {
+      "id": 16718,
+      "title": "files-1760518265959-877519462.pdf",
+      "file_url": "/report_document/files-1796710564221-836483465.pdf",
+      "nav_name": "Council of Ministers - Portfolio Allocations",
+      "nav_link": "/documents/council-of-ministers-portfolio-allocations",
+      "document_date": "2026-12-07T18:30:00.000Z",
+      "source_type": "report"
+    },
+    {
+      "id": 16717,
+      "title": "files-1760516763214-28888982.pdf",
+      "file_url": "/report_document/files-1796710564221-38842474.pdf",
+      "nav_name": "Council of Ministers - Portfolio Allocations",
+      "nav_link": "/documents/council-of-ministers-portfolio-allocations",
+      "document_date": "2026-12-07T18:30:00.000Z",
+      "source_type": "report"
+    },
+    {
       "id": 391,
       "title": "Quaterrul;y Report",
       "file_url": "/report_document/file-1796646168361-548489099.pdf",
@@ -288,33 +315,6 @@
       "nav_link": null,
       "document_date": "2026-12-07T12:22:50.000Z",
       "source_type": "rti"
-    },
-    {
-      "id": 390,
-      "title": "Organization Chart",
-      "file_url": "/report_document/file-1796645998049-208041685.pdf",
-      "nav_name": null,
-      "nav_link": null,
-      "document_date": "2026-12-07T12:19:59.000Z",
-      "source_type": "rti"
-    },
-    {
-      "id": 16715,
-      "title": "a.pdf",
-      "file_url": "/report_document/files-1796645561844-729912930.pdf",
-      "nav_name": "Rules of Business",
-      "nav_link": "/documents/rules-of-business",
-      "document_date": "2026-12-06T18:30:00.000Z",
-      "source_type": "report"
-    },
-    {
-      "id": 16716,
-      "title": "Observations.pdf",
-      "file_url": "/report_document/files-1796645561848-863518222.pdf",
-      "nav_name": "Rules of Business",
-      "nav_link": "/documents/rules-of-business",
-      "document_date": "2026-12-06T18:30:00.000Z",
-      "source_type": "report"
     }
   ],
   "partnerLogos": [
