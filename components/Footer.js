@@ -92,7 +92,7 @@ const Footer = () => {
                   <ul className="space-y-2 text-base">
                     {links.map((link, j) => (
                       <li key={j}>
-                        <a href={safeUrl(link.url)} className="font-20-400">
+                        <a href={safeUrl(link.url)} title={link.label} aria-label={link.label} className="font-20-400">
                           <span
                             aria-hidden="true"
                             className="material-symbols-outlined mr-2"

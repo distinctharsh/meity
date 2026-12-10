@@ -12,6 +12,7 @@ import { t } from "@/lib/translations";
 import "@/styles/good-practice-detail.css";
 import "@/styles/education.css";
 import "@/styles/about-good-practices.css";
+const GA_ID = 'G-TL38RQGNNK';
 
 export default function App({ Component, pageProps }) {
   const router = useRouter();
@@ -39,6 +40,23 @@ export default function App({ Component, pageProps }) {
     };
   }, [router]);
 
+  // Google Analytics page view tracking
+  useEffect(() => {
+    const handleRouteChange = (url) => {
+      if (typeof window !== 'undefined' && window.gtag) {
+        window.gtag('config', GA_ID, {
+          page_path: url,
+        });
+      }
+    };
+
+    router.events.on('routeChangeComplete', handleRouteChange);
+
+    return () => {
+      router.events.off('routeChangeComplete', handleRouteChange);
+    };
+  }, [router.events]);
+
   // Don't show Header and Navbar on admin pages
   const isAdminPage = router.pathname.startsWith('/admin');
 
@@ -48,6 +66,28 @@ export default function App({ Component, pageProps }) {
         <title>{`${t("cabinet_secretariat")} | ${t("government_of_india")}`}</title>
         <link rel="icon" type="image/svg+xml" href="/images/emblem.svg" />
       </Head>
+
+      {/* Google Analytics */}
+      <Script
+        id="google-analytics-src"
+        src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}
+        strategy="afterInteractive"
+      />
+
+      <Script
+        id="google-analytics-init"
+        strategy="afterInteractive"
+      >
+        {`
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){window.dataLayer.push(arguments);}
+          window.gtag = gtag;
+
+          gtag('js', new Date());
+          gtag('set', 'cookie_flags', 'SameSite=Lax;Secure');
+          gtag('config', '${GA_ID}');
+        `}
+      </Script>
 
       {/* Global Page Transition Loader Overlay */}
       {isLoading && (

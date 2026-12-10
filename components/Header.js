@@ -17,7 +17,7 @@ export default function Header() {
 
   const dropdownRef = useRef(null);
 
-  const switchUrl = process.env.NEXT_PUBLIC_SWITCH_URL || "https://cabsec.gov.in";
+  const switchUrl = process.env.NEXT_PUBLIC_SWITCH_URL || "https://xn--i1ba6e1an2dclexb9a0b0fhg3u.xn--11b7cb3a6a.xn--h2brj9c";
   
   const languages = switchUrl
     ? [{ name: process.env.NEXT_PUBLIC_LANGUAGE === "1" ? "हिन्दी" : "English", url: switchUrl }]

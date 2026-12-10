@@ -1,29 +1,46 @@
+
 export default async function handler(req, res) {
+
   if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'Method Not Allowed' });
+    res.setHeader('Allow', ['POST']);
+    return res.status(405).json({
+      error: 'Method Not Allowed'
+    });
   }
 
   try {
-    // 🔑 API Key environment variable se utha li
     const apiKey = process.env.CCPS_API_KEY;
 
-    const apiRes = await fetch("https://dbimtoolkit.digifootprint.gov.in/backend/api/ccps", {
-      method: "POST",
-      headers: {
-        "Apikey": apiKey,
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        host_url: "https://probeqa.example.gov.in"
-      }),
-      cache: 'no-store'
-    });
+    if (!apiKey) {
+      console.error('CCPS API key is missing');
+
+      return res.status(500).json({
+        error: 'Server configuration error'
+      });
+    }
+
+    const apiRes = await fetch(
+      'https://dbimtoolkit.digifootprint.gov.in/backend/api/ccps',
+      {
+        method: 'POST',
+        headers: {
+          'Apikey': apiKey,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          host_url: 'https://probeqa.example.gov.in'
+        }),
+        cache: 'no-store'
+      }
+    );
 
     const textData = await apiRes.text();
+
     let jsonData;
+
     try {
       jsonData = JSON.parse(textData);
-    } catch (e) {
+    } catch {
       jsonData = { rawText: textData };
     }
 
@@ -32,7 +49,13 @@ export default async function handler(req, res) {
       ok: apiRes.ok,
       data: jsonData
     });
+
   } catch (error) {
-    return res.status(500).json({ error: error.message });
+
+    console.error('CCPS API Error:', error);
+
+    return res.status(500).json({
+      error: 'Unable to connect to CCPS service'
+    });
   }
 }

@@ -6,6 +6,18 @@ import { execSync } from 'child_process';
 export default async function handler(req, res) {
   const { id } = req.query;
   
+
+  function formatFileSize(bytes) {
+  const MB = 1024 * 1024;
+
+  if (bytes >= MB) {
+    return `${(bytes / MB).toFixed(2)} MB`;
+  }
+
+  return `${(bytes / 1024).toFixed(2)} KB`;
+}
+
+
   // Validate ID
   if (!id || id === null || id === undefined || id === '' || isNaN(Number(id))) {
     console.error('Invalid report ID:', id);
@@ -35,7 +47,7 @@ export default async function handler(req, res) {
       const insertPromises = files.map(file => {
         return pool.query(
           'INSERT INTO report_files (report_id, original_name, file_url, file_type, file_size, publish_date) VALUES (?, ?, ?, ?, ?, COALESCE(?, CURRENT_TIMESTAMP))',
-          [id, file.original_name, file.file_url, file.file_type, file.file_size, file.publish_date || null]
+          [id, file.original_name, file.file_url, file.file_type, formatFileSize(file.file_size), file.publish_date]
         );
       });
 

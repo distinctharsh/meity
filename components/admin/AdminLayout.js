@@ -521,17 +521,17 @@ const AdminLayout = ({ children }) => {
 
         {/* Desktop sidebar */}
 
-        <div className="hidden lg:flex lg:flex-shrink-0">
+        <div className="hidden lg:flex lg:flex-shrink-0 h-screen sticky top-0">
 
           <div
-            className={`flex flex-col transition-all duration-300 ease-in-out ${
+            className={`flex flex-col h-screen transition-all duration-300 ease-in-out ${
               sidebarCollapsed ? 'w-20' : 'w-72'
             }`}
           >
 
-            <div className="flex flex-col h-0 flex-1 border-r border-gray-200 bg-gradient-to-b from-white to-gray-50 shadow-lg">
+            <div className="flex flex-col h-full min-h-0 border-r border-gray-200 bg-gradient-to-b from-white to-gray-50 shadow-lg">
 
-              <div className="flex-1 flex flex-col pt-6 pb-4 overflow-y-auto">
+              <div className="flex-1 min-h-0 flex flex-col pt-6 pb-4 overflow-y-auto overscroll-contain">
 
                 <div className="flex items-center flex-shrink-0 px-6 justify-between">
 
@@ -730,7 +730,7 @@ const AdminLayout = ({ children }) => {
 
         {/* Main content */}
 
-        <div className="flex-1 flex flex-col min-h-screen">
+        <div className="flex-1 flex flex-col min-h-screen min-w-0">
 
           {/* Mobile header */}
 
@@ -783,7 +783,7 @@ const AdminLayout = ({ children }) => {
 
           {/* Main content area */}
 
-          <main className="flex-1 bg-gray-50">
+          <main className="flex-1 bg-gray-50 overflow-y-auto">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
               {isBlocked ? null : children}
             </div>

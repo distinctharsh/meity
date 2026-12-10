@@ -1,6 +1,13 @@
+
 import fs from 'fs';
 import path from 'path';
+import os from 'os';
+import crypto from 'crypto';
+import { execFile } from 'child_process';
+import { promisify } from 'util';
 import { IncomingForm } from 'formidable';
+
+const execFileAsync = promisify(execFile);
 
 export const config = {
   api: {
@@ -8,21 +15,39 @@ export const config = {
   },
 };
 
-function ensureDirSync(dirPath) {
-  if (!fs.existsSync(dirPath)) {
-    fs.mkdirSync(dirPath, { recursive: true });
-  }
-}
+// =====================================================
+// CONFIGURATION
+// =====================================================
 
-/**
- * Detect actual file type from file signature (magic bytes).
- * Do NOT rely only on extension or Content-Type.
- */
+const MAX_FILE_SIZE = 50 * 1024 * 1024;
+
+// Windows XAMPP: configure these paths in environment
+// variables or use the default executable paths below.
+//
+// Windows examples:
+// C:\Program Files\qpdf\bin\qpdf.exe
+// C:\poppler\Library\bin\pdftotext.exe
+//
+// Ubuntu examples:
+// /usr/bin/qpdf
+// /usr/bin/pdftotext
+
+const QPDF_PATH =
+  process.env.QPDF_PATH ||
+  'qpdf';
+
+const PDFTOTEXT_PATH =
+  process.env.PDFTOTEXT_PATH ||
+  'pdftotext';
+
+// =====================================================
+// DETECT FILE TYPE USING MAGIC BYTES
+// =====================================================
+
 async function detectFileType(filePath) {
   const fd = await fs.promises.open(filePath, 'r');
 
   try {
-    // Read enough bytes for the formats we support
     const buffer = Buffer.alloc(16);
 
     const { bytesRead } = await fd.read(
@@ -34,10 +59,7 @@ async function detectFileType(filePath) {
 
     const data = buffer.subarray(0, bytesRead);
 
-    // ==========================================
     // PDF
-    // Signature: %PDF-
-    // ==========================================
     if (
       data.length >= 5 &&
       data.subarray(0, 5).toString() === '%PDF-'
@@ -45,10 +67,7 @@ async function detectFileType(filePath) {
       return 'pdf';
     }
 
-    // ==========================================
-    // JPEG / JPG
-    // Signature: FF D8 FF
-    // ==========================================
+    // JPEG
     if (
       data.length >= 3 &&
       data[0] === 0xff &&
@@ -58,35 +77,20 @@ async function detectFileType(filePath) {
       return 'jpeg';
     }
 
-    // ==========================================
     // PNG
-    // Signature:
-    // 89 50 4E 47 0D 0A 1A 0A
-    // ==========================================
     if (
       data.length >= 8 &&
       data.subarray(0, 8).equals(
         Buffer.from([
-          0x89,
-          0x50,
-          0x4e,
-          0x47,
-          0x0d,
-          0x0a,
-          0x1a,
-          0x0a,
+          0x89, 0x50, 0x4e, 0x47,
+          0x0d, 0x0a, 0x1a, 0x0a,
         ])
       )
     ) {
       return 'png';
     }
 
-    // ==========================================
     // WEBP
-    // RIFF + WEBP
-    // Bytes 0-3: RIFF
-    // Bytes 8-11: WEBP
-    // ==========================================
     if (
       data.length >= 12 &&
       data.subarray(0, 4).toString() === 'RIFF' &&
@@ -96,41 +100,296 @@ async function detectFileType(filePath) {
     }
 
     return null;
+
   } finally {
     await fd.close();
   }
 }
 
+// =====================================================
+// PDF SECURITY INSPECTION
+// =====================================================
+
+async function inspectPDF(filePath) {
+
+  const qdfPath = path.join(
+    os.tmpdir(),
+    `pdf-check-${crypto.randomUUID()}.qdf`
+  );
+
+  try {
+
+    // -------------------------------------------------
+    // 1. CHECK PDF STRUCTURE USING QPDF
+    // -------------------------------------------------
+
+    await execFileAsync(
+      QPDF_PATH,
+      [
+        '--check',
+        filePath,
+      ],
+      {
+        timeout: 30000,
+        maxBuffer: 2 * 1024 * 1024,
+        windowsHide: true,
+      }
+    );
+
+    // -------------------------------------------------
+    // 2. DECODE PDF STREAMS USING QPDF
+    // -------------------------------------------------
+
+    await execFileAsync(
+      QPDF_PATH,
+      [
+        '--qdf',
+        '--object-streams=disable',
+        '--decode-level=specialized',
+        filePath,
+        qdfPath,
+      ],
+      {
+        timeout: 60000,
+        maxBuffer: 2 * 1024 * 1024,
+        windowsHide: true,
+      }
+    );
+
+    // -------------------------------------------------
+    // 3. READ DECODED PDF CONTENT
+    // -------------------------------------------------
+
+    const pdfContent = await fs.promises.readFile(
+      qdfPath
+    );
+
+    const decodedContent =
+      pdfContent.toString('latin1');
+
+    // -------------------------------------------------
+    // 4. EXTRACT READABLE PDF TEXT USING PDFTOTEXT
+    // -------------------------------------------------
+
+    const { stdout: extractedText } =
+      await execFileAsync(
+        PDFTOTEXT_PATH,
+        [
+          '-enc',
+          'UTF-8',
+          '-nopgbrk',
+          filePath,
+          '-',
+        ],
+        {
+          timeout: 60000,
+          maxBuffer: 20 * 1024 * 1024,
+          windowsHide: true,
+        }
+      );
+
+    // -------------------------------------------------
+    // 5. COMBINE CONTENT FOR SCANNING
+    // -------------------------------------------------
+
+    const searchableContent =
+      `${decodedContent}\n${extractedText}`;
+
+    // -------------------------------------------------
+    // 6. HTML TAG DETECTION
+    // -------------------------------------------------
+
+    const htmlPatterns = [
+
+      /<\s*html\b/i,
+      /<\s*head\b/i,
+      /<\s*body\b/i,
+
+      /<\s*script\b/i,
+      /<\s*iframe\b/i,
+      /<\s*object\b/i,
+      /<\s*embed\b/i,
+
+      /<\s*svg\b/i,
+      /<\s*form\b/i,
+      /<\s*img\b/i,
+
+      /<\s*applet\b/i,
+      /<\s*link\b/i,
+      /<\s*meta\b/i,
+
+      /<\s*style\b/i,
+      /<\s*video\b/i,
+      /<\s*audio\b/i,
+
+    ];
+
+    // -------------------------------------------------
+    // 7. PHP AND SERVER-SIDE SCRIPT DETECTION
+    // -------------------------------------------------
+
+    const serverScriptPatterns = [
+
+      /<\?php\b/i,
+      /<\?=/i,
+      /<\?[\s=]/i,
+      /\?>/i,
+
+      /<%[\s\S]{0,500}?%>/i,
+
+    ];
+
+    // -------------------------------------------------
+    // 8. JAVASCRIPT DETECTION
+    // -------------------------------------------------
+
+    const javascriptPatterns = [
+
+      /javascript\s*:/i,
+
+      /\beval\s*\(/i,
+
+      /\bdocument\s*\.\s*cookie\b/i,
+
+      /\bwindow\s*\.\s*location\b/i,
+
+      /\bdocument\s*\.\s*write\s*\(/i,
+
+      /\bsettimeout\s*\(/i,
+
+      /\bsetinterval\s*\(/i,
+
+      /\bonload\s*=/i,
+
+      /\bonerror\s*=/i,
+
+      /\bonclick\s*=/i,
+
+      /\bonmouseover\s*=/i,
+
+      /\bfetch\s*\(/i,
+
+      /\bxmlhttprequest\b/i,
+
+      /\balert\s*\(/i,
+
+    ];
+
+    // -------------------------------------------------
+    // 9. ACTIVE PDF FEATURES
+    // -------------------------------------------------
+
+    const activePDFPatterns = [
+
+      /\/javascript\b/i,
+
+      /\/js\b/i,
+
+      /\/launch\b/i,
+
+      /\/embeddedfile\b/i,
+
+      /\/embeddedfiles\b/i,
+
+      /\/richmedia\b/i,
+
+      /\/openaction\b/i,
+
+      /\/aa\b/i,
+
+      /\/submitform\b/i,
+
+      /\/importdata\b/i,
+
+      /\/xfa\b/i,
+
+      /\/filespec\b/i,
+
+    ];
+
+    // -------------------------------------------------
+    // 10. SCAN ALL PATTERNS
+    // -------------------------------------------------
+
+    const allPatterns = [
+      ...htmlPatterns,
+      ...serverScriptPatterns,
+      ...javascriptPatterns,
+      ...activePDFPatterns,
+    ];
+
+    for (const pattern of allPatterns) {
+
+      if (pattern.test(searchableContent)) {
+
+        console.error(
+          'PDF security pattern detected:',
+          pattern.toString()
+        );
+
+        throw new Error(
+          `Prohibited PDF content detected: ${pattern}`
+        );
+      }
+    }
+
+    return true;
+
+  } finally {
+
+    // Always remove temporary QDF file.
+    await fs.promises
+      .unlink(qdfPath)
+      .catch(() => {});
+
+  }
+}
+
+// =====================================================
+// MAIN UPLOAD API
+// =====================================================
+
 export default async function handler(req, res) {
-  // ==========================================
-  // ONLY POST
-  // ==========================================
+
+  // ---------------------------------------------------
+  // 1. ONLY POST REQUESTS
+  // ---------------------------------------------------
+
   if (req.method !== 'POST') {
     return res.status(405).json({
       error: 'Method not allowed',
     });
   }
 
-  // ==========================================
-  // FORMIDABLE
-  // ==========================================
   const form = new IncomingForm({
+
     multiples: false,
 
-    // Keep extension temporarily.
-    // We still validate it ourselves below.
     keepExtensions: true,
 
-    // Maximum upload size: 10 MB
-    maxFileSize: 50 * 1024 * 1024,
+    maxFileSize: MAX_FILE_SIZE,
+
+    maxTotalFileSize: MAX_FILE_SIZE,
+
+    maxFiles: 1,
+
+    allowEmptyFiles: false,
+
   });
 
   let tempPath = null;
 
   try {
+
+    // -------------------------------------------------
+    // 2. PARSE MULTIPART FORM
+    // -------------------------------------------------
+
     const { fields, files } = await new Promise(
       (resolve, reject) => {
+
         form.parse(req, (err, fields, files) => {
+
           if (err) {
             reject(err);
           } else {
@@ -139,13 +398,16 @@ export default async function handler(req, res) {
               files,
             });
           }
+
         });
+
       }
     );
 
-    // ==========================================
-    // GET UPLOADED FILE
-    // ==========================================
+    // -------------------------------------------------
+    // 3. GET UPLOADED FILE
+    // -------------------------------------------------
+
     const file =
       files.file ||
       files.upload ||
@@ -164,15 +426,42 @@ export default async function handler(req, res) {
 
     tempPath = f.filepath || f.path;
 
-    if (!tempPath || !fs.existsSync(tempPath)) {
+    if (
+      !tempPath ||
+      !fs.existsSync(tempPath)
+    ) {
       return res.status(400).json({
         error: 'Uploaded file could not be found',
       });
     }
 
-    // ==========================================
-    // ORIGINAL FILENAME
-    // ==========================================
+    // -------------------------------------------------
+    // 4. VALIDATE FILE SIZE
+    // -------------------------------------------------
+
+    const actualSize = f.size || 0;
+
+    if (
+      actualSize <= 0 ||
+      actualSize > MAX_FILE_SIZE
+    ) {
+
+      await fs.promises
+        .unlink(tempPath)
+        .catch(() => {});
+
+      tempPath = null;
+
+      return res.status(400).json({
+        error:
+          'Invalid file size. Maximum allowed size is 50 MB.',
+      });
+    }
+
+    // -------------------------------------------------
+    // 5. ORIGINAL FILENAME
+    // -------------------------------------------------
+
     const origName =
       f.originalFilename ||
       f.name ||
@@ -182,9 +471,10 @@ export default async function handler(req, res) {
       .extname(origName)
       .toLowerCase();
 
-    // ==========================================
-    // ALLOWED EXTENSIONS
-    // ==========================================
+    // -------------------------------------------------
+    // 6. ALLOWED EXTENSIONS
+    // -------------------------------------------------
+
     const allowedExtensions = [
       '.pdf',
       '.jpg',
@@ -194,20 +484,23 @@ export default async function handler(req, res) {
     ];
 
     if (!allowedExtensions.includes(ext)) {
-      await fs.promises.unlink(tempPath).catch(() => {});
+
+      await fs.promises
+        .unlink(tempPath)
+        .catch(() => {});
+
+      tempPath = null;
 
       return res.status(400).json({
         error:
-          'Invalid file extension. Only PDF, JPG, JPEG, PNG, and WEBP files are allowed.',
+          'Only PDF, JPG, JPEG, PNG and WEBP files are allowed.',
       });
     }
 
-    // ==========================================
-    // ALLOWED MIME TYPES
-    // NOTE:
-    // MIME TYPE IS NOT TRUSTED.
-    // It is only an additional check.
-    // ==========================================
+    // -------------------------------------------------
+    // 7. ALLOWED MIME TYPES
+    // -------------------------------------------------
+
     const allowedMimeTypes = [
       'application/pdf',
       'image/jpeg',
@@ -221,49 +514,62 @@ export default async function handler(req, res) {
       : '';
 
     if (!allowedMimeTypes.includes(mimeType)) {
-      await fs.promises.unlink(tempPath).catch(() => {});
+
+      await fs.promises
+        .unlink(tempPath)
+        .catch(() => {});
+
+      tempPath = null;
 
       return res.status(400).json({
-        error:
-          'Invalid MIME type. Only PDF, JPG, JPEG, PNG, and WEBP files are allowed.',
+        error: 'Invalid MIME type.',
       });
     }
 
-    // ==========================================
-    // ACTUAL FILE CONTENT VALIDATION
-    // MAGIC BYTES
-    // ==========================================
+    // -------------------------------------------------
+    // 8. DETECT ACTUAL FILE CONTENT
+    // -------------------------------------------------
+
     const detectedType =
       await detectFileType(tempPath);
 
     if (!detectedType) {
-      await fs.promises.unlink(tempPath).catch(() => {});
+
+      await fs.promises
+        .unlink(tempPath)
+        .catch(() => {});
+
+      tempPath = null;
 
       return res.status(400).json({
-        error:
-          'Invalid file content. Only valid PDF, JPG, JPEG, PNG, and WEBP files are allowed.',
+        error: 'Invalid file content.',
       });
     }
 
-    // ==========================================
-    // ENSURE EXTENSION MATCHES ACTUAL CONTENT
-    // ==========================================
+    // -------------------------------------------------
+    // 9. CHECK EXTENSION AGAINST ACTUAL CONTENT
+    // -------------------------------------------------
+
     const extensionMatches =
-      (detectedType === 'pdf' &&
-        ext === '.pdf') ||
 
-      (detectedType === 'jpeg' &&
-        (ext === '.jpg' ||
-          ext === '.jpeg')) ||
+      (detectedType === 'pdf' && ext === '.pdf') ||
 
-      (detectedType === 'png' &&
-        ext === '.png') ||
+      (
+        detectedType === 'jpeg' &&
+        (ext === '.jpg' || ext === '.jpeg')
+      ) ||
 
-      (detectedType === 'webp' &&
-        ext === '.webp');
+      (detectedType === 'png' && ext === '.png') ||
+
+      (detectedType === 'webp' && ext === '.webp');
 
     if (!extensionMatches) {
-      await fs.promises.unlink(tempPath).catch(() => {});
+
+      await fs.promises
+        .unlink(tempPath)
+        .catch(() => {});
+
+      tempPath = null;
 
       return res.status(400).json({
         error:
@@ -271,25 +577,42 @@ export default async function handler(req, res) {
       });
     }
 
-    // ==========================================
-    // ENSURE MIME TYPE MATCHES ACTUAL CONTENT
-    // ==========================================
+    // -------------------------------------------------
+    // 10. CHECK MIME TYPE AGAINST ACTUAL CONTENT
+    // -------------------------------------------------
+
     const mimeMatches =
-      (detectedType === 'pdf' &&
-        mimeType === 'application/pdf') ||
 
-      (detectedType === 'jpeg' &&
-        (mimeType === 'image/jpeg' ||
-          mimeType === 'image/jpg')) ||
+      (
+        detectedType === 'pdf' &&
+        mimeType === 'application/pdf'
+      ) ||
 
-      (detectedType === 'png' &&
-        mimeType === 'image/png') ||
+      (
+        detectedType === 'jpeg' &&
+        (
+          mimeType === 'image/jpeg' ||
+          mimeType === 'image/jpg'
+        )
+      ) ||
 
-      (detectedType === 'webp' &&
-        mimeType === 'image/webp');
+      (
+        detectedType === 'png' &&
+        mimeType === 'image/png'
+      ) ||
+
+      (
+        detectedType === 'webp' &&
+        mimeType === 'image/webp'
+      );
 
     if (!mimeMatches) {
-      await fs.promises.unlink(tempPath).catch(() => {});
+
+      await fs.promises
+        .unlink(tempPath)
+        .catch(() => {});
+
+      tempPath = null;
 
       return res.status(400).json({
         error:
@@ -297,112 +620,152 @@ export default async function handler(req, res) {
       });
     }
 
-    // ==========================================
-    // TYPE DIRECTORY
-    // ==========================================
-    const type = 
-      Array.isArray(fields.type)
-        ? fields.type[0]
-        : fields.type || 'general';
+    // -------------------------------------------------
+    // 11. PDF SECURITY INSPECTION
+    // -------------------------------------------------
 
-        /*
-     * IMPORTANT:
-     * Do not allow arbitrary path characters from
-     * the client to become part of uploadDir.
-     *
-     * Keep this allowlist synchronized with the
-     * directories your application actually needs.
-     */
-    const safeType = 
-      String(type).replace(/[^a-zA-Z0-9_-]/g, '');
+    if (detectedType === 'pdf') {
 
-    // Vacancies / Tenders separate directory
-    const isOffering = ['vacancies', 'tenders'].includes(safeType);
+      try {
 
-    const language = process.env.NEXT_PUBLIC_LANGUAGE === '1'
-    ? 'english'
-    : 'hindi';
+        await inspectPDF(tempPath);
 
-    const uploadDir = isOffering
-      ? path.join(process.cwd(), 'public', 'report_document', safeType, language)
-      : path.join(process.cwd(), 'public', 'uploads', safeType);
+      } catch (pdfError) {
 
-    // Create directory
-    ensureDirSync(uploadDir);
+        console.error(
+          'PDF security rejection:',
+          pdfError.message
+        );
 
-    // ==========================================
-    // SERVER-GENERATED FILE NAME
-    // ==========================================
-    const fileName = isOffering
-      ? `${Date.now()}_Upload_${Math.floor(Math.random() * 10000)}${ext}`
-      : `${Date.now()}-${Math.random().toString(36).slice(2)}${ext}`;
+        await fs.promises
+          .unlink(tempPath)
+          .catch(() => {});
+
+        tempPath = null;
+
+        return res.status(400).json({
+          error:
+            'PDF rejected. Invalid PDF structure or prohibited HTML, PHP, JavaScript or active PDF content detected.',
+        });
+
+      }
+
+    }
+
+    // -------------------------------------------------
+    // 12. TYPE DIRECTORY
+    // -------------------------------------------------
+
+    const type = Array.isArray(fields.type)
+      ? fields.type[0]
+      : fields.type || 'general';
+
+    const safeType = String(type)
+      .replace(/[^a-zA-Z0-9_-]/g, '');
+
+    if (!safeType) {
+
+      await fs.promises
+        .unlink(tempPath)
+        .catch(() => {});
+
+      tempPath = null;
+
+      return res.status(400).json({
+        error: 'Invalid upload type.',
+      });
+    }
+
+    // -------------------------------------------------
+    // 13. CREATE UPLOAD DIRECTORY
+    // -------------------------------------------------
+
+    const uploadDir = path.join(
+      process.cwd(),
+      'public',
+      'uploads',
+      safeType
+    );
+
+    await fs.promises.mkdir(uploadDir, {
+      recursive: true,
+    });
+
+    // -------------------------------------------------
+    // 14. GENERATE SERVER-SIDE FILENAME
+    // -------------------------------------------------
+
+    const fileName =
+      `${crypto.randomUUID()}${ext}`;
 
     const destPath = path.join(
-      uploadDir, 
+      uploadDir,
       fileName
     );
 
-    // ==========================================
-    // COPY ONLY AFTER ALL VALIDATION
-    // ==========================================
+    // -------------------------------------------------
+    // 15. SAVE ONLY AFTER ALL VALIDATIONS
+    // -------------------------------------------------
+
     await fs.promises.copyFile(
-      tempPath, 
-      destPath
+      tempPath,
+      destPath,
+      fs.constants.COPYFILE_EXCL
     );
 
-    // ==========================================
-    // DELETE TEMPORARY FILE
-    // ==========================================
+    // Delete temporary upload.
     await fs.promises
       .unlink(tempPath)
       .catch(() => {});
 
     tempPath = null;
 
-    // ==========================================
-    // RESPONSE
-    // ==========================================
-    const publicUrl = isOffering
-      ? `/report_document/${safeType}/${language}/${fileName}`
-      : `/uploads/${safeType}/${fileName}`;
+    // -------------------------------------------------
+    // 16. RESPONSE
+    // -------------------------------------------------
 
-    const fileSize = f.size || 0;
+    const publicUrl =
+      `/uploads/${safeType}/${fileName}`;
 
-    const fileSizeKB = 
-      (fileSize / 1024).toFixed(1);
+    const fileSizeKB =
+      (actualSize / 1024).toFixed(1);
 
-    const fileSizeDisplay = 
+    const fileSizeDisplay =
       fileSizeKB < 1024
         ? `${fileSizeKB} KB`
-        : `${(
-            fileSizeKB / 1024
-          ).toFixed(1)} MB`;
+        : `${(fileSizeKB / 1024).toFixed(1)} MB`;
 
     return res.status(200).json({
+
       filePath: publicUrl,
+
       fileSize: fileSizeDisplay,
+
       location: publicUrl,
+
       url: publicUrl,
+
     });
 
   } catch (err) {
 
-    console.error('Upload error:', err);
+    console.error(
+      'Upload error:',
+      err
+    );
 
-    // ==========================================
-    // CLEAN TEMP FILE ON ERROR
-    // ==========================================
-    if (
-      tempPath &&
-      fs.existsSync(tempPath)
-    ) {
+    // -------------------------------------------------
+    // 17. CLEANUP TEMPORARY FILE
+    // -------------------------------------------------
+
+    if (tempPath) {
+
       await fs.promises
         .unlink(tempPath)
         .catch(() => {});
+
     }
 
-    // Formidable uses errors such as
-    // maxFileSize exceeded.
     if (
       err &&
       (
@@ -410,14 +773,17 @@ export default async function handler(req, res) {
         err.httpCode === 413
       )
     ) {
+
       return res.status(413).json({
         error:
-          'File exceeds the maximum allowed size of 10 MB.',
+          'File exceeds the maximum allowed size of 50 MB.',
       });
+
     }
 
     return res.status(500).json({
       error: 'Upload failed',
     });
+
   }
 }

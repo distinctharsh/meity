@@ -26,7 +26,6 @@ function encryptTokenString(tokenStr) {
   }
 }
 
-// Function to decrypt the incoming client-side password using JWT_SECRET
 function decryptPassword(encryptedPassword) {
   try {
     if (typeof encryptedPassword !== 'string' || !encryptedPassword || encryptedPassword.length > 2048) {

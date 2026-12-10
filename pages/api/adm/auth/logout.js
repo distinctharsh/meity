@@ -30,7 +30,7 @@ export default async function handler(req, res) {
 
     res.setHeader(
       'Set-Cookie',
-      `cms_token=; Path=/; HttpOnly; ${secureFlag}SameSite=Strict; Max-Age=0`
+      'cms_token=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0'
     );
 
     return res.status(200).json({ message: 'Logout successful' });

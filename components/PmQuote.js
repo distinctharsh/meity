@@ -65,7 +65,7 @@ export default function EventQuote({ quotes: initialQuotes = [] }) {
           <div className="relative w-[260px] h-[260px] rounded-full overflow-hidden bg-white shadow-[0_2px_4px_rgba(35,35,47,0.06),_0_6px_12px_rgba(35,35,47,0.08)]">
             <img
               src={quote?.image_url || "./images/pm/pm-modi.jpg"}
-              alt="PM"
+              alt="Prime Minister of India - shri Narendra Modi"
               className="w-full h-full object-cover rounded-full"
             />
           </div>

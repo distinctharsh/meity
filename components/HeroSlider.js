@@ -15,9 +15,9 @@ const HeroSlider = ({ slides: initialSlides = [] }) => {
 
   const specialBanner = {
     id: 'special-cbps-banner',
-    image_url: 'https://cbpssubscriber.mygov.in/assets/uploads/juGajmc1gOVBUtt5?27',
-    link_url: 'https://cbpssubscriber.mygov.in/aff/XOnE4iV7FWFXldrm',
-    isSpecialBanner: true
+    image_url: 'https://ccps.digifootprint.gov.in/static//uploads/2026/02/6c9d0a0db4e72f154983294f771a299e.jpg',
+    link_url: 'https://ccps.digifootprint.gov.in/static//uploads/2026/02/6c9d0a0db4e72f154983294f771a299e.jpg',
+    isSpecialBanner: false
   };
 
   useEffect(() => {
@@ -202,6 +202,7 @@ const HeroSlider = ({ slides: initialSlides = [] }) => {
         {/* Left Arrow */}
         <button
           type="button"
+          title="Previous Slide"
           aria-label="Previous Slide"
           className="absolute top-1/2 -translate-y-1/2 left-5 bg-[#150202] text-white border-0 w-10 h-10 md:w-9 md:h-9 cursor-pointer z-[5] p-0 flex items-center justify-center"
           onClick={goToPrevious}
@@ -214,6 +215,7 @@ const HeroSlider = ({ slides: initialSlides = [] }) => {
         {/* Right Arrow */}
         <button
           type="button"
+          title="Next Slide"
           aria-label="Next Slide"
           className="absolute top-1/2 -translate-y-1/2 right-5 bg-[#150202] text-white border-0 w-10 h-10 md:w-9 md:h-9 cursor-pointer z-[5] p-0 flex items-center justify-center"
           onClick={goToNext}

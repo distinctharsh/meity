@@ -1,66 +1,35 @@
 {
   "slides": [
     {
-      "id": 66,
-      "image_url": "/uploads/general/1796194022183-jmjrd4ppulf.jpeg",
+      "id": 14,
+      "image_url": "/uploads/media/1791461691412_pxx7uu.jpg",
       "link_url": "",
       "display_order": 0,
       "is_active": 1,
-      "created_at": "2026-12-02T06:47:03.000Z",
-      "updated_at": "2026-12-02T06:47:03.000Z"
+      "created_at": "2026-10-08T12:14:52.000Z",
+      "updated_at": "2026-10-22T12:29:37.000Z"
     },
     {
-      "id": 17,
-      "image_url": "/uploads/media/1791821239903_9r0qtw.jpeg",
+      "id": 15,
+      "image_url": "/uploads/media/1791821213494_y20t6r.jpg",
       "link_url": "",
       "display_order": 1,
       "is_active": 1,
-      "created_at": "2026-10-12T16:07:24.000Z",
-      "updated_at": "2026-12-08T05:51:33.000Z"
-    },
-    {
-      "id": 67,
-      "image_url": "/uploads/general/1796709076513-vyfr8s4f66.jpeg",
-      "link_url": "",
-      "display_order": 2,
-      "is_active": 1,
-      "created_at": "2026-12-08T05:51:19.000Z",
-      "updated_at": "2026-12-08T05:51:33.000Z"
-    },
-    {
-      "id": 16,
-      "image_url": "/uploads/media/1791821229697_zndijy.jpeg",
-      "link_url": "",
-      "display_order": 3,
-      "is_active": 1,
-      "created_at": "2026-10-12T16:07:14.000Z",
-      "updated_at": "2026-12-08T05:51:32.000Z"
+      "created_at": "2026-10-12T16:06:57.000Z",
+      "updated_at": "2026-10-12T16:07:03.000Z"
     }
   ],
-  "announcements": [
-    {
-      "id": 8,
-      "title": "test2",
-      "link_url": "https://distinctharsh.com",
-      "link_text": null,
-      "is_active": 1,
-      "start_date": "2026-11-18T18:30:00.000Z",
-      "end_date": "2026-11-22T18:30:00.000Z",
-      "display_order": 0,
-      "created_at": "2026-11-18T05:43:35.000Z",
-      "updated_at": "2026-12-08T05:52:41.000Z"
-    }
-  ],
+  "announcements": [],
   "pmQuotes": [
     {
       "id": 1,
-      "quote_text": "भारत आज सिर्फ growth कि वजह से नहीं जाना जा रहा बल्कि governance, transparency और innovation के नए benchmarks सेट कर रहा है|\n ",
+      "quote_text": "भारत आज सिर्फ growth कि वजह से नहीं जाना जा रहा बल्कि governance, transparency और innovation के नए benchmarks सेट कर रहा है|\r ",
       "author": "PM’s address on the 17th Civil Services Day",
       "image_url": "/images/pm/pm-modi.jpg",
       "event_url": "https://www.pmindia.gov.in/en/news_updates/pms-address-on-the-17th-civil-services-day/?comment=disable",
-      "quote_date": "2025-05-15",
+      "quote_date": "2025-04-21T18:30:00.000Z",
       "created_at": "2025-10-14T07:45:11.000Z",
-      "updated_at": "2026-12-08T05:52:03.000Z"
+      "updated_at": "2026-10-22T12:29:45.000Z"
     }
   ],
   "aboutSection": null,
@@ -83,19 +52,6 @@
   ],
   "whatsNew": [
     {
-      "id": 6,
-      "title": "Hindi Pakhwada 2026 in Seva Teerth",
-      "description": null,
-      "type": "pdf",
-      "file_url": "/uploads/general/1796806339852-g8g3dizrwn.pdf",
-      "external_url": null,
-      "display_order": 0,
-      "is_active": 1,
-      "created_at": "2026-10-12T15:48:20.000Z",
-      "updated_at": "2026-12-09T09:13:09.000Z",
-      "is_key_document": 0
-    },
-    {
       "id": 2,
       "title": "Guide on the Art of Delegating Work",
       "description": null,
@@ -105,7 +61,7 @@
       "display_order": 1,
       "is_active": 1,
       "created_at": "2026-10-12T15:45:41.000Z",
-      "updated_at": "2026-12-09T08:51:53.000Z",
+      "updated_at": "2026-10-28T07:45:03.000Z",
       "is_key_document": 0
     },
     {
@@ -114,25 +70,12 @@
       "description": null,
       "type": "link",
       "file_url": null,
-      "external_url": "https://staging.cabsec.gov.in/report_document/guide_on_the_art_of_delegating_work/English/1_Upload_4248.pdf",
+      "external_url": "https://staging.cabsec.gov.in/report_document/DO_letters_dated_12_06_2026_with_Guide_on_Conducting_Effective_Meetings.pdf",
       "display_order": 2,
       "is_active": 1,
       "created_at": "2026-10-12T15:46:04.000Z",
-      "updated_at": "2026-10-28T07:42:39.000Z",
+      "updated_at": "2026-10-30T10:14:51.000Z",
       "is_key_document": 0
-    },
-    {
-      "id": 7,
-      "title": "Allocation of Buisness Rules (AOB)",
-      "description": null,
-      "type": "link",
-      "file_url": null,
-      "external_url": "https://staging.cabsec.gov.in/report_document/allocationbusinessrule/completeaobrules/english/1_Upload_4265.pdf",
-      "display_order": 2,
-      "is_active": 1,
-      "created_at": "2026-10-23T11:42:01.000Z",
-      "updated_at": "2026-12-09T07:24:27.000Z",
-      "is_key_document": 1
     },
     {
       "id": 4,
@@ -148,21 +91,21 @@
       "is_key_document": 0
     },
     {
-      "id": 5,
-      "title": "Cybersaftety Awareness Programme organised in Cabinet Secretariat on 01st October,2026",
+      "id": 7,
+      "title": "Allocation of Business Rules (AOB)",
       "description": null,
       "type": "link",
       "file_url": null,
-      "external_url": "https://staging.cabsec.gov.in/gallery/photos/3",
-      "display_order": 4,
+      "external_url": "https://staging.cabsec.gov.in/report_document/allocationbusinessrule/completeaobrules/english/1_Upload_4265.pdf",
+      "display_order": 6,
       "is_active": 1,
-      "created_at": "2026-10-12T15:47:40.000Z",
-      "updated_at": "2026-10-28T07:43:18.000Z",
-      "is_key_document": 0
+      "created_at": "2026-10-23T11:42:01.000Z",
+      "updated_at": "2026-10-29T08:26:19.000Z",
+      "is_key_document": 1
     },
     {
       "id": 8,
-      "title": "Transaction of Buisness Rules (TOB)",
+      "title": "Transaction of Business Rules (TOB)",
       "description": null,
       "type": "link",
       "file_url": null,
@@ -170,7 +113,7 @@
       "display_order": 7,
       "is_active": 1,
       "created_at": "2026-10-23T11:44:40.000Z",
-      "updated_at": "2026-10-23T11:44:40.000Z",
+      "updated_at": "2026-10-29T08:26:29.000Z",
       "is_key_document": 1
     },
     {
@@ -246,78 +189,59 @@
       "updated_at": "2026-10-12T16:03:46.000Z"
     },
     {
-      "id": 9,
-      "title": "iGot",
-      "url": "https://igotkarmayogi.gov.in",
-      "file_path": "",
-      "link_type": "url",
-      "display_order": 5,
-      "is_active": 1,
-      "created_at": "2026-10-12T16:05:30.000Z",
-      "updated_at": "2026-10-13T09:07:30.000Z"
-    },
-    {
-      "id": 10,
-      "title": "SPARROW",
-      "url": "https://sparrow.eoffice.gov.in",
+      "id": 11,
+      "title": "eSamiksha",
+      "url": "https://esamiksha.gov.in",
       "file_path": null,
       "link_type": "url",
-      "display_order": 6,
-      "is_active": 1,
-      "created_at": "2026-10-12T16:05:52.000Z",
-      "updated_at": "2026-10-12T16:05:52.000Z"
-    },
-    {
-      "id": 12,
-      "title": "test",
-      "url": "",
-      "file_path": "/uploads/important-links/b5ccbc68188ba4d14bff3a480598300f50192d50890d0044d07a11837974faa8.pdf",
-      "link_type": "file",
       "display_order": 7,
       "is_active": 1,
-      "created_at": "2026-11-18T09:08:05.000Z",
-      "updated_at": "2026-11-18T09:08:25.000Z"
+      "created_at": "2026-10-29T08:25:12.000Z",
+      "updated_at": "2026-10-29T08:25:12.000Z"
     }
   ],
   "recentDocs": [
     {
-      "id": 16719,
-      "title": "files-1760520732952-999865479.pdf",
-      "file_url": "/report_document/files-1796710564221-330878323.pdf",
+      "id": 1,
+      "title": "Council of ministers with Portfolios",
+      "file_url": "/report_document/councilofministers/english/1_Upload_4295.pdf",
       "nav_name": "Council of Ministers - Portfolio Allocations",
-      "nav_link": "/documents/council-of-ministers-portfolio-allocations",
-      "document_date": "2026-12-07T18:30:00.000Z",
-      "source_type": "report"
+      "nav_link": "/report_document/councilofministers/english/1_Upload_4295.pdf"
     },
     {
-      "id": 16718,
-      "title": "files-1760518265959-877519462.pdf",
-      "file_url": "/report_document/files-1796710564221-836483465.pdf",
-      "nav_name": "Council of Ministers - Portfolio Allocations",
-      "nav_link": "/documents/council-of-ministers-portfolio-allocations",
-      "document_date": "2026-12-07T18:30:00.000Z",
-      "source_type": "report"
+      "id": 7,
+      "title": "Cabinet Committees",
+      "file_url": "/report_document/cabinetcommittees/english/1_Upload_4300.pdf",
+      "nav_name": "Cabinet Committees - Compositions",
+      "nav_link": "/report_document/cabinetcommittees/english/1_Upload_4300.pdf"
     },
     {
-      "id": 16717,
-      "title": "files-1760516763214-28888982.pdf",
-      "file_url": "/report_document/files-1796710564221-38842474.pdf",
+      "id": 5,
+      "title": "1/34/1/2026-Cab. dated",
+      "file_url": "/report_document/changeinportfolio/english/1_Upload_4297.pdf",
       "nav_name": "Council of Ministers - Portfolio Allocations",
-      "nav_link": "/documents/council-of-ministers-portfolio-allocations",
-      "document_date": "2026-12-07T18:30:00.000Z",
-      "source_type": "report"
+      "nav_link": "/report_document/changeinportfolio/english/1_Upload_4297.pdf"
     },
     {
-      "id": 391,
-      "title": "Quaterrul;y Report",
-      "file_url": "/report_document/file-1796646168361-548489099.pdf",
-      "nav_name": null,
-      "nav_link": null,
-      "document_date": "2026-12-07T12:22:50.000Z",
-      "source_type": "rti"
+      "id": 30,
+      "title": "Complete AOB Rules",
+      "file_url": "/report_document/allocationbusinessrule/completeaobrules/english/1_Upload_3980.pdf",
+      "nav_name": "Rules of Business",
+      "nav_link": "/report_document/allocationbusinessrule/completeaobrules/english/1_Upload_3980.pdf"
     }
   ],
   "partnerLogos": [
+    {
+      "id": 1,
+      "title": "",
+      "image_url": "/uploads/media/1778068414059_vxjcco.jpg",
+      "alt_text": "pm",
+      "external_link": "https://www.pmindia.gov.in/en/",
+      "display_order": 0,
+      "is_active": 1,
+      "created_at": "2026-05-06T11:55:42.000Z",
+      "updated_at": "2026-09-15T12:15:59.000Z"
+    },
     {
       "id": 3,
       "title": "",
@@ -327,7 +251,29 @@
       "display_order": 0,
       "is_active": 1,
       "created_at": "2026-05-06T11:56:39.000Z",
-      "updated_at": "2026-11-18T07:01:27.000Z"
+      "updated_at": "2026-09-15T12:17:04.000Z"
+    },
+    {
+      "id": 2,
+      "title": "",
+      "image_url": "/uploads/media/1778068572833_41lxg2.jpg",
+      "alt_text": "Data Gov.in",
+      "external_link": "https://www.data.gov.in/",
+      "display_order": 1,
+      "is_active": 1,
+      "created_at": "2026-05-06T11:56:27.000Z",
+      "updated_at": "2026-09-15T12:16:18.000Z"
+    },
+    {
+      "id": 4,
+      "title": "",
+      "image_url": "/uploads/media/1778068611289_6grf2q.jpg",
+      "alt_text": "916e9ab3e813d51ff056b428eaedac42",
+      "external_link": "https://www.indiacode.nic.in/",
+      "display_order": 4,
+      "is_active": 1,
+      "created_at": "2026-05-06T11:56:54.000Z",
+      "updated_at": "2026-09-15T12:17:15.000Z"
     },
     {
       "id": 5,
@@ -335,21 +281,10 @@
       "image_url": "/uploads/media/1778068624420_qk6hqv.jpg",
       "alt_text": "cebc17a8f9c8fe7643156e9ea2d1741d",
       "external_link": "https://esamiksha.gov.in/",
-      "display_order": 3,
+      "display_order": 5,
       "is_active": 1,
       "created_at": "2026-05-06T11:57:06.000Z",
-      "updated_at": "2026-11-18T07:08:34.000Z"
-    },
-    {
-      "id": 1,
-      "title": "",
-      "image_url": "/uploads/media/1778068414059_vxjcco.jpg",
-      "alt_text": "pm",
-      "external_link": "https://www.pmindia.gov.in/en/",
-      "display_order": 4,
-      "is_active": 1,
-      "created_at": "2026-05-06T11:55:42.000Z",
-      "updated_at": "2026-11-18T07:08:39.000Z"
+      "updated_at": "2026-09-15T12:17:27.000Z"
     },
     {
       "id": 6,
@@ -357,10 +292,10 @@
       "image_url": "/uploads/media/1778068636290_w4oql3.jpg",
       "alt_text": "dd10418bcbdd24e8c56f2ca2ef3c85a8",
       "external_link": "https://presidentofindia.nic.in/",
-      "display_order": 4,
+      "display_order": 7,
       "is_active": 1,
       "created_at": "2026-05-06T11:57:18.000Z",
-      "updated_at": "2026-11-18T07:08:45.000Z"
+      "updated_at": "2026-09-15T12:17:39.000Z"
     }
   ]
 }

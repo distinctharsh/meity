@@ -58,8 +58,7 @@ async function handlePost(req, res) {
       file_url,
       external_url,
       is_active = 1,
-      is_key_document,
-      display_order
+      is_key_document = 0
     } = req.body;
 
     // DELETE
@@ -69,7 +68,7 @@ async function handlePost(req, res) {
       }
 
       const [result] = await pool.query(
-        `UPDATE whats_new SET is_active = 0, is_key_document = is_key_document, updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
+        'UPDATE whats_new SET is_active = 0, updated_at = CURRENT_TIMESTAMP WHERE id = ?',
         [id]
       );
 
@@ -116,11 +115,6 @@ async function handlePost(req, res) {
       if (is_key_document !== undefined) {
         updates.push('is_key_document = ?');
         values.push(is_key_document);
-      }
-
-      if (display_order !== undefined) {
-        updates.push('display_order = ?');
-        values.push(Number(display_order));
       }
 
       if (updates.length === 0) {
@@ -172,10 +166,12 @@ async function handlePost(req, res) {
       });
     }
 
-    const newDisplayOrder =
-      display_order !== undefined
-        ? Number(display_order)
-        : 0;
+    const [maxOrderResult] = await pool.query(
+      'SELECT MAX(display_order) as max_order FROM whats_new'
+    );
+
+    const maxOrder = maxOrderResult[0].max_order || 0;
+    const newDisplayOrder = maxOrder + 1;
 
     const [result] = await pool.query(
       `INSERT INTO whats_new

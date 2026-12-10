@@ -55,7 +55,7 @@ const IGNORE_PREFIXES = [
   '/archives',
   '/gallery',
   '/feedback',
-  '/good-practices',
+  '/good-practices'
 ];
 
 const IGNORE_EXTENSIONS =

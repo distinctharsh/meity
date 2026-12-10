@@ -9,12 +9,12 @@
         },
         {
           "label": "Sitemap",
-          "url": "/sitemap"
+          "url": "#"
         }
       ]
     },
     {
-      "title": "",
+      "title": "Website Policies",
       "links": [
         {
           "label": "Website Policies",
@@ -27,7 +27,7 @@
       ]
     },
     {
-      "title": "",
+      "title": "Related Links",
       "links": [
         {
           "label": "Related Links",
@@ -36,15 +36,6 @@
         {
           "label": "Contact Us",
           "url": "/connect/contact-us"
-        }
-      ]
-    },
-    {
-      "title": "",
-      "links": [
-        {
-          "label": "Feedback",
-          "url": "/feedback"
         }
       ]
     }
@@ -56,5 +47,5 @@
     "instagram": ""
   },
   "copyright": "This Website belong to Cabinet Secretariat, Government of India",
-  "updated_at": "2026-12-09T09:57:03.000Z"
+  "updated_at": "2026-11-03T10:42:14.155Z"
 }
