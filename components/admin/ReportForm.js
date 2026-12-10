@@ -507,87 +507,132 @@ export default function ReportForm({ initial, onCancel, onSaved }) {
 
         {form.type === 'group' && (
           <div className="md:col-span-2">
-            <label className="block text-sm font-medium text-gray-700 mb-2">Attached Files</label>
+            <div className="flex items-center justify-between mb-3">
+              <div>
+                <label className="block text-sm font-semibold text-gray-800">
+                  Attached Files
+                </label>
+                <p className="text-xs text-gray-500 mt-1">
+                  {attachedFiles.length} file(s) attached
+                </p>
+              </div>
+            </div>
+
             {loadingFiles ? (
-              <div className="text-sm text-gray-500">Loading files...</div>
+              <div className="text-sm text-gray-500 py-4">
+                Loading files...
+              </div>
             ) : attachedFiles.length === 0 ? (
-              <div className="text-sm text-gray-500">No files attached yet. Upload files above.</div>
+              <div className="text-sm text-gray-500 border rounded-md p-4">
+                No files attached yet. Upload files above.
+              </div>
             ) : (
-              <ul className="text-sm text-gray-700 space-y-2">
-                {attachedFiles.map((f, idx) => (
-                  <li
-                    key={f.id || idx}
-                    className="border rounded px-3 py-2"
-                  >
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="truncate mr-2 font-medium">
-                        {f.original_name || f.file_url}
-                      </span>
-                      <div className="flex items-center gap-2">
+              <div className="border border-gray-200 rounded-md overflow-hidden">
+                {/* Table Header */}
+                <div className="hidden md:grid grid-cols-[1.5fr_1.2fr_1fr_100px] gap-3 bg-slate-50 px-3 py-2 border-b text-xs font-semibold text-slate-600">
+                  <div>File Title</div>
+                  <div>Status / Size</div>
+                  <div>Published Date</div>
+                  <div className="text-center">Actions</div>
+                </div>
+
+                {/* File Rows */}
+                <div className="max-h-[500px] overflow-y-auto">
+                  {attachedFiles.map((f, idx) => (
+                    <div
+                      key={f.id || f.file_url || idx}
+                      className="grid grid-cols-1 md:grid-cols-[1.5fr_1.2fr_1fr_100px] gap-2 md:gap-3 items-center px-3 py-2 border-b last:border-b-0 hover:bg-slate-50"
+                    >
+                      {/* File Title */}
+                      <div className="min-w-0">
+                        <label className="md:hidden text-xs text-gray-500">
+                          File Title
+                        </label>
+                        <input
+                          type="text"
+                          value={fileTitles[f.file_url] || ''}
+                          onChange={(e) =>
+                            setFileTitles(prev => ({
+                              ...prev,
+                              [f.file_url]: e.target.value
+                            }))
+                          }
+                          className="w-full border border-gray-300 rounded px-2 py-1.5 text-sm"
+                          placeholder="Enter file title"
+                        />
+                      </div>
+                      
+                      {/* File Status & Size */}
+                      <div className="flex items-center gap-2 min-w-0">
+                        <select
+                          value={
+                            f.is_active === 2
+                              ? 'archived'
+                              : f.is_active === 0
+                              ? 'deleted'
+                              : 'active'
+                          }
+                          onChange={(e) => updateFileStatus(f, e.target.value)}
+                          className="w-[95px] border rounded px-1.5 py-1.5 text-xs"
+                        >
+                          <option value="active">Active</option>
+                          <option value="archived">Archived</option>
+                          <option value="deleted">Deleted</option>
+                        </select>
+
+                        <span className="text-xs text-gray-500 whitespace-nowrap">
+                          {f.file_size || 'Unknown'}
+                        </span>
+                      </div>
+
+
+                      {/* Published Date */}
+                      <div>
+                        <label className="md:hidden text-xs text-gray-500">
+                          Published Date
+                        </label>
+                        <input
+                          type="date"
+                          value={fileDates[f.file_url] || ''}
+                          onChange={(e) =>
+                            setFileDates(prev => ({
+                              ...prev,
+                              [f.file_url]: e.target.value
+                            }))
+                          }
+                          className="w-full border border-gray-300 rounded px-2 py-1.5 text-sm"
+                        />
+                      </div>
+
+                      {/* Actions */}
+                      <div className="flex items-center justify-start md:justify-center gap-2">
                         <a
                           href={f.file_url}
                           target="_blank"
-                          rel="noreferrer"
-                          className="text-blue-600 underline text-xs"
+                          rel="noopener noreferrer"
+                          title="View File"
+                          className="inline-flex items-center justify-center w-8 h-8 rounded-md bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors"
                         >
-                          View
-                        </a>
-                        <button
-                          type="button"
-                          onClick={() => removeAttachedFile(f, idx)}
-                          className="text-red-600 hover:text-red-800 text-sm font-bold"
-                          title="Remove"
-                        >
-                          ✕
-                        </button>
-                      </div>
-                    </div>
-                    <div>
-                      <label className="block text-xs font-medium text-gray-600 mb-1">File Title</label>
-                      <input
-                        type="text"
-                        value={fileTitles[f.file_url] || ''}
-                        onChange={(e) => setFileTitles(prev => ({ ...prev, [f.file_url]: e.target.value }))}
-                        className="w-full border rounded px-2 py-1 text-sm"
-                        placeholder="Enter custom file title"
-                      />
-                      <div className="mt-1 text-xs text-gray-500">
-                        Size: {f.file_size || 'Unknown'} | Type: {f.file_type || 'Unknown'}
-                      </div>
-                      {form.type === 'group' && (
-                        <div className="mt-2">
-                          <label className="block text-xs font-medium text-gray-600 mb-1">File Status</label>
-                          <select
-                            value={f.is_active === 2 ? 'archived' : (f.is_active === 0 ? 'deleted' : 'active')}
-                            onChange={(e) => updateFileStatus(f, e.target.value)}
-                            className="w-full border rounded px-2 py-1 text-sm"
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="17"
+                            height="17"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
                           >
-                            <option value="active">Active</option>
-                            <option value="archived">Archived</option>
-                            <option value="deleted">Deleted</option>
-                          </select>
-                        </div>
-                      )}
+                            <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/>
+                            <circle cx="12" cy="12" r="3"/>
+                          </svg>
+                        </a>
+                      </div>
                     </div>
-                    <div className="mt-3">
-                    <label className="block text-xs font-medium text-gray-600 mb-1">
-                      Published Date
-                    </label>
-                    <input
-                      type="date"
-                      value={fileDates[f.file_url] || ''}
-                      onChange={(e) =>
-                        setFileDates(prev => ({
-                          ...prev,
-                          [f.file_url]: e.target.value
-                        }))
-                      }
-                      className="w-full border rounded px-2 py-1 text-sm"
-                    />
-                  </div>
-                  </li>
-                ))}
-              </ul>
+                  ))}
+                </div>
+              </div>
             )}
           </div>
         )}
@@ -609,10 +654,24 @@ export default function ReportForm({ initial, onCancel, onSaved }) {
           </select>
         </div>
       </div>
-      <div className="flex justify-end gap-2">
-        <button type="button" onClick={onCancel} className="px-4 py-2 border rounded">Cancel</button>
-        <button disabled={saving || (form.type !== 'group' && uploading)} className="px-4 py-2 bg-blue-600 text-white rounded disabled:opacity-60">{saving ? 'Saving...' : (initial ? 'Update' : 'Create')}</button>
+      <div className="sticky bottom-0 z-20 bg-white border-t border-gray-200 py-3 px-2 mt-4 flex justify-end gap-3 shadow-[0_-4px_10px_rgba(0,0,0,0.05)]">
+        <button
+          type="button"
+          onClick={onCancel}
+          className="px-5 py-2 border border-gray-300 rounded-md text-gray-700 bg-white hover:bg-gray-50"
+        >
+          Cancel
+        </button>
+
+        <button
+          type="submit"
+          disabled={saving || uploading}
+          className="px-5 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-60"
+        >
+          {saving ? 'Saving...' : (initial ? 'Update' : 'Create')}
+        </button>
       </div>
+
     </form>
   );
 }
