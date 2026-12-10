@@ -10,8 +10,13 @@ const HeroSlider = ({ slides: initialSlides = [] }) => {
   const [ratios, setRatios] = useState({});
   const [containerHeight, setContainerHeight] = useState(0);
   const [mounted, setMounted] = useState(false);
+  const [specialBannerLoaded, setSpecialBannerLoaded] = useState(false);
 
   const duration = 5000; // 5 sec per slide
+
+  const visibleSlides = slides.filter(
+    s => s.id !== 'special-cbps-banner' || specialBannerLoaded
+  );
 
   const specialBanner = {
     id: 'special-cbps-banner',
@@ -58,20 +63,38 @@ const HeroSlider = ({ slides: initialSlides = [] }) => {
   // 🚀 AGGRESSIVE IMAGE PRELOADING & CACHING LOGIC
   useEffect(() => {
     if (!slides.length) return;
-    
+
     slides.forEach((s, idx) => {
       if (!s.image_url) return;
-      
+
       const img = new window.Image();
       if (idx === 0) {
         img.fetchPriority = "high";
       }
-      img.src = s.image_url;
 
       img.onload = () => {
-        const ratio = img.naturalWidth && img.naturalHeight ? (img.naturalWidth / img.naturalHeight) : (16/9);
-        setRatios(prev => ({ ...prev, [s.image_url]: ratio }));
+        const ratio =
+          img.naturalWidth && img.naturalHeight
+            ? img.naturalWidth / img.naturalHeight
+            : 16 / 9;
+
+        setRatios(prev => ({
+          ...prev,
+          [s.image_url]: ratio
+        }));
+
+        if (s.id === 'special-cbps-banner') {
+          setSpecialBannerLoaded(true);
+        }
       };
+
+      img.onerror = () => {
+        if (s.id === 'special-cbps-banner') {
+          setSpecialBannerLoaded(false);
+        }
+      };
+
+      img.src = s.image_url;
     });
   }, [slides]);
 
@@ -98,7 +121,7 @@ const HeroSlider = ({ slides: initialSlides = [] }) => {
 
   // Auto play logic
   useEffect(() => {
-    if (!isPlaying || (slides.length === 0)) return;
+    if (!isPlaying || visibleSlides.length === 0) return;
 
     let start = Date.now();
 
@@ -107,7 +130,7 @@ const HeroSlider = ({ slides: initialSlides = [] }) => {
       const percent = (timePassed / duration) * 100;
 
       if (percent >= 100) {
-        setCurrentSlide((prev) => (prev + 1) % slides.length);
+        setCurrentSlide(prev => (prev + 1) % visibleSlides.length);
         start = Date.now();
         setProgress(0);
       } else {
@@ -116,7 +139,7 @@ const HeroSlider = ({ slides: initialSlides = [] }) => {
     }, 50);
 
     return () => clearInterval(intervalRef.current);
-  }, [isPlaying, currentSlide, slides.length]);
+  }, [isPlaying, currentSlide, visibleSlides.length]);
 
   const goToSlide = (index) => {
     setCurrentSlide(index);
@@ -124,14 +147,18 @@ const HeroSlider = ({ slides: initialSlides = [] }) => {
   };
 
   const goToPrevious = () => {
-    if (!slides.length) return;
-    setCurrentSlide((prev) => (prev - 1 + slides.length) % slides.length);
+    if (!visibleSlides.length) return;
+    setCurrentSlide(prev =>
+      (prev - 1 + visibleSlides.length) % visibleSlides.length
+    );
     setProgress(0);
   };
 
   const goToNext = () => {
-    if (!slides.length) return;
-    setCurrentSlide((prev) => (prev + 1) % slides.length);
+    if (!visibleSlides.length) return;
+    setCurrentSlide(prev =>
+      (prev + 1) % visibleSlides.length
+    );
     setProgress(0);
   };
 
@@ -153,7 +180,7 @@ const HeroSlider = ({ slides: initialSlides = [] }) => {
   return (
     <div className="relative w-full overflow-hidden">
       <div className="relative w-full" suppressHydrationWarning style={{ height: mounted && containerHeight ? `${containerHeight}px` : undefined }}>
-        {slides.map((s, index) => {
+        {visibleSlides.map((s, index) => {
           const isActive = index === currentSlide;
           const SlideContent = s.isSpecialBanner ? (
             <img
@@ -229,7 +256,7 @@ const HeroSlider = ({ slides: initialSlides = [] }) => {
         <div className="absolute bottom-2 right-44 z-[5]">
           <div className="relative flex items-center gap-2 px-3 py-3 rounded-full bg-[#dbe7ff] shadow-sm overflow-hidden">
             <div className="flex items-center gap-3 relative z-10">
-              {slides.map((_, index) => (
+              {visibleSlides.map((_, index) => (
                 <button
                   key={index}
                   type="button"

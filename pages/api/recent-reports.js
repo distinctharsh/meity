@@ -4,44 +4,75 @@ export async function getRecentDocs() {
   try {
 
     const [rows] = await pool.query(`
-      SELECT *
-      FROM (
-          -- Reports
+      SELECT
+          result.id,
+          result.title,
+          result.file_url,
+          result.nav_name,
+          result.nav_link,
+          result.source_type
+      FROM
+      (
+          -- Records from report_files
           SELECT
-              rf.id,
+              r.id,
               rf.original_name AS title,
               rf.file_url,
               n.name AS nav_name,
-              n.link AS nav_link,
-              rf.publish_date AS document_date,
+              rf.file_url AS nav_link,
+              rf.publish_date,
               'report' AS source_type
           FROM report_files rf
           INNER JOIN reports r
               ON r.id = rf.report_id
-          LEFT JOIN navigation_items n
+          INNER JOIN navigation_items n
               ON n.id = r.nav_item_id
           WHERE r.is_active = 1
             AND rf.is_active = 1
-            AND rf.publish_date IS NOT NULL
-            AND rf.file_url IS NOT NULL
+            AND rf.publish_date >= MAKEDATE(YEAR(CURDATE()) - 1, 1)
+            AND rf.publish_date < MAKEDATE(YEAR(CURDATE()) + 1, 1)
+            AND r.nav_item_id IS NOT NULL
 
           UNION ALL
 
-          -- RTI
+          -- Records from reports
           SELECT
-              ri.id,
-              ri.title,
-              ri.file_url,
-              NULL AS nav_name,
-              NULL AS nav_link,
-              COALESCE(ri.updated_at, ri.created_at) AS document_date,
+              r.id,
+              r.title,
+              r.file_url,
+              n.name AS nav_name,
+              r.file_url AS nav_link,
+              r.publish_date,
               'rti' AS source_type
-          FROM rti_items ri
-          WHERE ri.is_active = 1
-            AND ri.file_url IS NOT NULL
-      ) AS recent_docs
+          FROM reports r
+          INNER JOIN navigation_items n
+              ON n.id = r.nav_item_id
+          WHERE r.is_active = 1
+            AND r.type = 'pdf'
+            AND r.publish_date >= MAKEDATE(YEAR(CURDATE()) - 1, 1)
+            AND r.publish_date < MAKEDATE(YEAR(CURDATE()) + 1, 1)
+            AND r.nav_item_id IS NOT NULL
 
-      ORDER BY document_date DESC
+          UNION ALL
+
+          -- Records from rti_items
+          SELECT
+              r.id,
+              r.title,
+              r.file_url,
+              'rti' AS nav_name,
+              r.file_url AS nav_link,
+              r.updated_at AS publish_date,
+              'rti_items' AS source_type
+          FROM rti_items r
+          WHERE r.is_active = 1
+            AND r.file_type = 'PDF'
+            AND r.updated_at >= MAKEDATE(YEAR(CURDATE()) - 1, 1)
+            AND r.updated_at < MAKEDATE(YEAR(CURDATE()) + 1, 1)
+
+      ) AS result
+
+      ORDER BY result.publish_date DESC
       LIMIT 4;
     `);
 
