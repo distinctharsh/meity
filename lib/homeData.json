@@ -202,32 +202,36 @@
   ],
   "recentDocs": [
     {
-      "id": 1,
-      "title": "Council of ministers with Portfolios",
-      "file_url": "/report_document/councilofministers/english/1_Upload_4295.pdf",
+      "id": 372,
+      "title": "work distribution",
+      "file_url": "/report_document/workdistribution/english/1_Upload_4155.pdf",
+      "nav_name": "rti",
+      "nav_link": "/report_document/workdistribution/english/1_Upload_4155.pdf",
+      "source_type": "rti_items"
+    },
+    {
+      "id": 157,
+      "title": "1_Upload_4255.pdf",
+      "file_url": "/report_document/051e8de0-1d80-48e0-8d40-afd9ed0a8338.pdf",
+      "nav_name": "Other Instructions and Guidelines",
+      "nav_link": "/report_document/051e8de0-1d80-48e0-8d40-afd9ed0a8338.pdf",
+      "source_type": "report"
+    },
+    {
+      "id": 208,
+      "title": "10 dec 2026",
+      "file_url": "/report_document/3966b59c-ea13-46dc-ac34-777e68ac87e4.pdf",
       "nav_name": "Council of Ministers - Portfolio Allocations",
-      "nav_link": "/report_document/councilofministers/english/1_Upload_4295.pdf"
+      "nav_link": "/report_document/3966b59c-ea13-46dc-ac34-777e68ac87e4.pdf",
+      "source_type": "rti"
     },
     {
-      "id": 7,
-      "title": "Cabinet Committees",
-      "file_url": "/report_document/cabinetcommittees/english/1_Upload_4300.pdf",
-      "nav_name": "Cabinet Committees - Compositions",
-      "nav_link": "/report_document/cabinetcommittees/english/1_Upload_4300.pdf"
-    },
-    {
-      "id": 5,
-      "title": "1/34/1/2026-Cab. dated",
-      "file_url": "/report_document/changeinportfolio/english/1_Upload_4297.pdf",
-      "nav_name": "Council of Ministers - Portfolio Allocations",
-      "nav_link": "/report_document/changeinportfolio/english/1_Upload_4297.pdf"
-    },
-    {
-      "id": 30,
-      "title": "Complete AOB Rules",
-      "file_url": "/report_document/allocationbusinessrule/completeaobrules/english/1_Upload_3980.pdf",
-      "nav_name": "Rules of Business",
-      "nav_link": "/report_document/allocationbusinessrule/completeaobrules/english/1_Upload_3980.pdf"
+      "id": 391,
+      "title": "Quaterrul;y Report",
+      "file_url": "/report_document/file-1796646168361-548489099.pdf",
+      "nav_name": "rti",
+      "nav_link": "/report_document/file-1796646168361-548489099.pdf",
+      "source_type": "rti_items"
     }
   ],
   "partnerLogos": [

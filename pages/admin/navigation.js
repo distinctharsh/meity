@@ -4,6 +4,7 @@ import { syncRoutesAndNavTree } from '@/utils/api';
 
 export default function NavigationManagement() {
   const [navigationItems, setNavigationItems] = useState([]);
+  const [searchTerm, setSearchTerm] = useState('');
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
@@ -192,7 +193,14 @@ export default function NavigationManagement() {
     );
   }
 
-  const navigationTree = buildNavigationTree(navigationItems);
+  const filteredNavigationItems = navigationItems.filter(item =>
+    (item.name || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+    (item.link || '').toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  const navigationTree = buildNavigationTree(
+    searchTerm.trim() ? filteredNavigationItems : navigationItems
+  );
 
   return (
     <AdminLayout>
@@ -220,7 +228,7 @@ export default function NavigationManagement() {
                 setEditingItem(null);
               }}
             />
-            <div className="relative bg-white border border-gray-200 shadow-2xl rounded-xl w-full max-w-4xl max-h-[92vh] overflow-hidden">
+            <div className="relative bg-white border border-gray-200 shadow-2xl rounded-xl w-full max-w-4xl max-h-[85vh] overflow-hidden">
               <div className="flex items-center justify-between px-5 py-3 border-b bg-gray-50/70">
                 <h3 className="text-lg font-semibold text-gray-900">{editingItem ? 'Edit Navigation Item' : 'Add Navigation Item'}</h3>
                 <button
@@ -234,7 +242,7 @@ export default function NavigationManagement() {
                   ✕
                 </button>
               </div>
-              <div className="p-6 overflow-y-auto" style={{ maxHeight: 'calc(92vh - 52px)' }}>
+              <div className="p-6 overflow-y-auto" style={{ maxHeight: 'calc(85vh - 52px)' }}>
                 <NavigationForm
                   item={editingItem}
                   navigationItems={navigationItems}
@@ -251,12 +259,21 @@ export default function NavigationManagement() {
 
         <div className="bg-white rounded-lg shadow p-6">
           <h2 className="text-lg font-medium text-gray-900 mb-4">Navigation Structure</h2>
+          <div className="mb-4">
+            <input
+              type="text"
+              placeholder="Search navigation by name or link..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+            />
+          </div>
           {navigationTree.length === 0 ? (
             <div className="text-center py-8 text-gray-500">
               No navigation items found. Click "Add Navigation Item" to get started.
             </div>
           ) : (
-            <div className="space-y-2">
+            <div className="max-h-[70vh] overflow-y-auto overflow-x-hidden pr-2 space-y-2">
               {renderNavigationTree(navigationTree)}
             </div>
           )}
