@@ -564,7 +564,7 @@ function SectionsManager({ sections, reload }) {
 function PeopleManager({ sections, people, contacts, reload }) {
   const [show, setShow] = useState(false);
   const [editing, setEditing] = useState(null);
-  const [form, setForm] = useState({ section_id: '', name: '', designation: '', address: '', display_order: '', is_active: true, contacts: [] });
+  const [form, setForm] = useState({ section_id: '', name: '', designation: '', address: 'Gate No.6, Seva Teerth, New Delhi - 110011', display_order: '', is_active: true, contacts: [] });
 
   const open = (p) => {
     if (p) {
@@ -572,7 +572,7 @@ function PeopleManager({ sections, people, contacts, reload }) {
       setForm({ section_id: p.section_id, name: p.name, designation: p.designation || '', address: p.address || '', display_order: p.display_order ?? '', is_active: !!p.is_active, contacts: pc });
       setEditing(p);
     } else {
-      setForm({ section_id: '', name: '', designation: '', address: '', display_order: '', is_active: true, contacts: [] });
+      setForm({ section_id: '', name: '', designation: '', address: 'Gate No.6, Seva Teerth, New Delhi - 110011', display_order: '', is_active: true, contacts: [] });
       setEditing(null);
     }
     setShow(true);

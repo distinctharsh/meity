@@ -274,7 +274,7 @@ function DirectoryForm({ initial, onSaved, onCancel }) {
     tags: (initial?.tags || []).join(", "),
     phones: (initial?.phones || []).join(", "),
     emails: (initial?.emails || []).join(", "),
-    address: initial?.address || "",
+    address: initial?.address || "Gate No.6, Seva Teerth, New Delhi - 110011",
     display_order: initial?.display_order ?? "",
     is_active: initial?.is_active ?? true,
   });
