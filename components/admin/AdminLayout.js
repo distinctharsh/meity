@@ -70,7 +70,7 @@ const AdminLayout = ({ children }) => {
       type: 'section',
       name: 'Homepage',
       items: [
-        { name: 'Hero Slider', href: '/admin/slider', icon: '🖼️', description: 'Manage homepage slider' },
+        { name: 'Banners', href: '/admin/slider', icon: '🖼️', description: 'Manage homepage slider' },
         { name: 'PM Quote', href: '/admin/pm-quotes', icon: '🗣️', description: 'Manage Prime Minister quote' },
         { name: 'Social Feed', href: '/admin/social', icon: '🔗', description: 'Manage social posts' },
         { name: 'Announcements', href: '/admin/announcements', icon: '📢', description: 'Site announcements' },
