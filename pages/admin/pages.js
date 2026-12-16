@@ -331,27 +331,6 @@ export default function PagesManagement() {
     setShowForm(true);
   };
 
-  const handleDelete = async (id) => {
-    if (!confirm('Delete this page?')) return;
-    try {
-      const res = await fetch(`/api/adm/pages/${id}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ is_active: 0 }),
-      });
-      if (res.ok) {
-        await refresh();
-        await syncPagesAndRoutes();
-      } else {
-        const j = await res.json().catch(() => ({}));
-        alert(j.message || 'Delete failed');
-      }
-    } catch (e) {
-      console.error('Delete page error', e);
-      alert('Delete failed');
-    }
-  };
-
   const toggleActive = async (pg) => {
     try {
       const res = await fetch(`/api/adm/pages/${pg.id}`, {
@@ -454,17 +433,6 @@ export default function PagesManagement() {
                     >
                       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="w-5 h-5">
                         <path strokeLinecap="round" strokeLinejoin="round" d="M16.862 4.487l1.687 1.687m-2.496-.79l-8.74 8.74a2.25 2.25 0 00-.57.99l-.53 2.122a.75.75 0 00.91.91l2.122-.53a2.25 2.25 0 00.99-.57l8.74-8.74m-2.496-.79l2.496.79M16.862 4.487a1.875 1.875 0 112.652 2.652" />
-                      </svg>
-                    </button>
-                    <button
-                      onClick={() => handleDelete(pg.id)}
-                      className="p-2 rounded-md text-red-600 hover:text-red-800 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-200 cursor-pointer"
-                      title="Delete page"
-                      aria-label="Delete page"
-                    >
-                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5">
-                        <path d="M9 3a1 1 0 0 0-1 1v1H4.5a.75.75 0 0 0 0 1.5h15a.75.75 0 0 0 0-1.5H16V4a1 1 0 0 0-1-1H9z" />
-                        <path d="M6.5 7h11l-.84 11.2A2 2 0 0 1 14.67 20H9.33a2 2 0 0 1-1.99-1.8L6.5 7z" />
                       </svg>
                     </button>
                   </div>
