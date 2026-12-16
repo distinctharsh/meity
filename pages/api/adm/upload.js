@@ -232,7 +232,7 @@ async function inspectPDF(filePath) {
 
       /<\?php\b/i,
       /<\?=/i,
-      /<\?[\s=]/i,
+      // /<\?[\s=]/i,
       // /\?>/i,
 
       // /<%[\s\S]{0,500}?%>/i,
@@ -281,29 +281,29 @@ async function inspectPDF(filePath) {
 
     const activePDFPatterns = [
 
-        /\/javascript\b/i,
+        // /\/javascript\b/i,
 
         // /\/js\b/i,
 
-        /\/launch\b/i,
+        // /\/launch\b/i,
 
-        /\/embeddedfile\b/i,
+        // /\/embeddedfile\b/i,
 
-        /\/embeddedfiles\b/i,
+        // /\/embeddedfiles\b/i,
 
-        /\/richmedia\b/i,
+        // /\/richmedia\b/i,
 
-        /\/openaction\b/i,
+        // /\/openaction\b/i,
 
         // /\/aa\b/i,
 
-        /\/submitform\b/i,
+        // /\/submitform\b/i,
 
-        /\/importdata\b/i,
+        // /\/importdata\b/i,
 
-        /\/xfa\b/i,
+        // /\/xfa\b/i,
 
-        /\/filespec\b/i,
+        // /\/filespec\b/i,
 
         // Additional MEDIA patterns
         /\/S\s*\/JavaScript\b/i,

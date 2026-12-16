@@ -44,7 +44,7 @@ export default async function handler(req, res) {
     }
   } else if (req.method === 'POST') {
     try {
-      const { title, description, published_date, file_name, file_size, is_active } = req.body;
+      const { title, description, published_date, due_date, file_name, file_size, is_active } = req.body;
 
       if (!title) {
         return res.status(400).json({ message: 'Title is required' });
@@ -52,9 +52,9 @@ export default async function handler(req, res) {
 
       const [result] = await pool.query(`
         INSERT INTO vacancies_tenders 
-        (title, type, description, published_date, file_name, file_size, is_active)
-        VALUES (?, 'vacancy', ?, ?, ?, ?, ?)
-      `, [title, description, published_date, file_name, file_size, is_active !== undefined ? is_active : 1]);
+        (title, type, description, published_date, due_date, file_name, file_size, is_active)
+        VALUES (?, 'vacancy', ?, ?, ?, ?, ?, ?)
+      `, [title, description, published_date, due_date, file_name, file_size, is_active !== undefined ? is_active : 1]);
 
       const { userId, username } = getLoggedInUser(req);
       await logAuditAction(
