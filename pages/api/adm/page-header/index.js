@@ -20,8 +20,8 @@ export default async function handler(req, res) {
     try {
       const { page_path } = req.query;
       const sql = page_path
-        ? 'SELECT id, page_path, background_url FROM page_headers WHERE page_path = ?'
-        : 'SELECT id, page_path, background_url FROM page_headers ORDER BY page_path ASC';
+        ? `SELECT id, page_path, background_url, title, description, overlay_gradient FROM page_headers WHERE page_path = ?`
+        : `SELECT id, page_path, background_url, title, description, overlay_gradient FROM page_headers ORDER BY page_path ASC`;
       const params = page_path ? [page_path] : [];
       const [rows] = await pool.query(sql, params);
       res.status(200).json(rows);
@@ -31,15 +31,16 @@ export default async function handler(req, res) {
     }
   } else if (req.method === 'POST') {
     try {
-      const { page_path, background_url } = req.body;
+      const { page_path, background_url, title, description, overlay_gradient } = req.body;
       if (!page_path) {
         return res.status(400).json({ message: 'page_path is required' });
       }
       const bg = background_url ? String(background_url).trim() : null;
       const trimmedPath = String(page_path).trim();
       const [r] = await pool.query(
-        'INSERT INTO page_headers (page_path, background_url) VALUES (?, ?)\n        ON DUPLICATE KEY UPDATE background_url = VALUES(background_url)',
-        [trimmedPath, bg]
+        `INSERT INTO page_headers (page_path, background_url, title, description, overlay_gradient) VALUES (?, ?, ?, ?, ?)
+        ON DUPLICATE KEY UPDATE background_url = VALUES(background_url), title = VALUES(title), description = VALUES(description), overlay_gradient = VALUES(overlay_gradient)`,
+        [trimmedPath, bg, title || null, description || null, overlay_gradient || null]
       );
 
       const insertId = r.insertId || null;

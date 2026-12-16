@@ -136,7 +136,7 @@ export default function HeroSliderManagement() {
     <AdminLayout>
       <div className="p-6">
         <div className="flex justify-between items-center mb-6">
-          <h1 className="text-3xl font-bold text-gray-900">Hero Slider Management</h1>
+          <h1 className="text-3xl font-bold text-gray-900">Banner Management</h1>
           <button
             onClick={handleAdd}
             className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-blue-600 text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-300 shadow cursor-pointer"

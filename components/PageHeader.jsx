@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
-import { useRouter } from 'next/router';
-import { t } from '@/lib/translations';
+import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/router";
+import { t } from "@/lib/translations";
 
-function toTitleCase(str = '') {
+function toTitleCase(str = "") {
   return str
-    .replace(/[-_/]+/g, ' ')
-    .replace(/\s+/g, ' ')
+    .replace(/[-_/]+/g, " ")
+    .replace(/\s+/g, " ")
     .trim()
     .replace(/\b\w/g, (m) => m.toUpperCase());
 }
@@ -15,7 +15,7 @@ export default function PageHeader({
   fallbackHeading,
   fallbackSubheading,
   fallbackBackgroundUrl,
-  breadcrumbPath: externalBreadcrumb = []
+  breadcrumbPath: externalBreadcrumb = [],
 }) {
   const router = useRouter();
 
@@ -37,11 +37,11 @@ export default function PageHeader({
      */
     if (
       pagePath &&
-      typeof pagePath === 'string' &&
-      !pagePath.includes('[...') &&
-      !pagePath.includes('[')
+      typeof pagePath === "string" &&
+      !pagePath.includes("[...") &&
+      !pagePath.includes("[")
     ) {
-      return pagePath.split('?')[0];
+      return pagePath.split("?")[0];
     }
 
     /*
@@ -51,31 +51,27 @@ export default function PageHeader({
       router &&
       router.isReady &&
       router.asPath &&
-      !router.asPath.includes('[...') &&
-      !router.asPath.includes('[')
+      !router.asPath.includes("[...") &&
+      !router.asPath.includes("[")
     ) {
-      return router.asPath.split('?')[0];
+      return router.asPath.split("?")[0];
     }
 
     /*
      * 3. Do NOT return router.pathname because
      * catch-all routes give /[...slug].
      */
-    return '';
+    return "";
   };
 
   const effectivePath = getActualPath();
 
   const [cfg, setCfg] = useState(null);
-  const [autoBreadcrumbPath, setAutoBreadcrumbPath] =
-    useState([]);
+  const [autoBreadcrumbPath, setAutoBreadcrumbPath] = useState([]);
   const [loading, setLoading] = useState(true);
 
   const breadcrumbPath =
-    externalBreadcrumb.length > 0
-      ? externalBreadcrumb
-      : autoBreadcrumbPath;
-
+    externalBreadcrumb.length > 0 ? externalBreadcrumb : autoBreadcrumbPath;
 
   /*
    * =========================================================
@@ -92,8 +88,8 @@ export default function PageHeader({
        */
       if (
         !effectivePath ||
-        effectivePath.includes('[...') ||
-        effectivePath.includes('[')
+        effectivePath.includes("[...") ||
+        effectivePath.includes("[")
       ) {
         return;
       }
@@ -104,26 +100,19 @@ export default function PageHeader({
         /*
          * Build URL explicitly.
          */
-        const apiUrl =
-          `/api/page-header?path=${encodeURIComponent(
-            effectivePath
-          )}`;
+        const apiUrl = `/api/page-header?path=${encodeURIComponent(
+          effectivePath,
+        )}`;
 
-        console.log(
-          '[PageHeader] Loading:',
-          effectivePath
-        );
+        console.log("[PageHeader] Loading:", effectivePath);
 
-        const res = await fetch(
-          apiUrl,
-          {
-            method: 'GET',
-            cache: 'no-store',
-            headers: {
-              Accept: 'application/json'
-            }
-          }
-        );
+        const res = await fetch(apiUrl, {
+          method: "GET",
+          cache: "no-store",
+          headers: {
+            Accept: "application/json",
+          },
+        });
 
         let data = null;
 
@@ -131,17 +120,13 @@ export default function PageHeader({
           try {
             data = await res.json();
           } catch (jsonError) {
-            console.error(
-              '[PageHeader] JSON error:',
-              jsonError
-            );
+            console.error("[PageHeader] JSON error:", jsonError);
           }
         }
 
         if (mounted) {
           setCfg(data);
         }
-
 
         /*
          * =====================================================
@@ -152,126 +137,65 @@ export default function PageHeader({
         let resolvedPath = [];
 
         try {
-          const navRes = await fetch(
-            '/api/navigation',
-            {
-              method: 'GET',
-              cache: 'no-store',
-              headers: {
-                Accept: 'application/json'
-              }
-            }
-          );
+          const navRes = await fetch("/api/navigation", {
+            method: "GET",
+            cache: "no-store",
+            headers: {
+              Accept: "application/json",
+            },
+          });
 
           if (navRes.ok) {
-            const nav =
-              await navRes.json();
+            const nav = await navRes.json();
 
             const navMap = new Map();
 
             const buildNavMap = (nodes) => {
               for (const n of nodes || []) {
-                const linkVal =
-                  n.href ||
-                  n.link ||
-                  '';
+                const linkVal = n.href || n.link || "";
 
                 if (linkVal) {
-                  navMap.set(
-                    linkVal,
-                    n
-                  );
+                  navMap.set(linkVal, n);
 
-                  navMap.set(
-                    linkVal.replace(
-                      /^\//,
-                      ''
-                    ),
-                    n
-                  );
+                  navMap.set(linkVal.replace(/^\//, ""), n);
                 }
 
-                if (
-                  n.children &&
-                  n.children.length
-                ) {
-                  buildNavMap(
-                    n.children
-                  );
+                if (n.children && n.children.length) {
+                  buildNavMap(n.children);
                 }
               }
             };
 
             buildNavMap(nav);
 
-            const cleanPath =
-              effectivePath
-                .replace(
-                  /\/$/,
-                  ''
-                );
+            const cleanPath = effectivePath.replace(/\/$/, "");
 
             const currentItem =
-              navMap.get(
-                cleanPath
-              ) ||
-              navMap.get(
-                cleanPath.replace(
-                  /^\//,
-                  ''
-                )
-              );
+              navMap.get(cleanPath) || navMap.get(cleanPath.replace(/^\//, ""));
 
-            const buildBreadcrumb = (
-              node,
-              path = []
-            ) => {
+            const buildBreadcrumb = (node, path = []) => {
               if (!node) {
                 return path;
               }
 
               const name =
-                node.text ||
-                node.name ||
-                node.label ||
-                node.title ||
-                '';
+                node.text || node.name || node.label || node.title || "";
 
-              const href =
-                node.href ||
-                node.link ||
-                '';
+              const href = node.href || node.link || "";
 
               path.unshift({
                 name,
-                href
+                href,
               });
 
-              const findParent = (
-                nodes,
-                targetId,
-                parent = null
-              ) => {
-                for (
-                  const n of nodes || []
-                ) {
-                  if (
-                    n.id ===
-                    targetId
-                  ) {
+              const findParent = (nodes, targetId, parent = null) => {
+                for (const n of nodes || []) {
+                  if (n.id === targetId) {
                     return parent;
                   }
 
-                  if (
-                    n.children &&
-                    n.children.length
-                  ) {
-                    const p =
-                      findParent(
-                        n.children,
-                        targetId,
-                        n
-                      );
+                  if (n.children && n.children.length) {
+                    const p = findParent(n.children, targetId, n);
 
                     if (p) {
                       return p;
@@ -282,36 +206,22 @@ export default function PageHeader({
                 return null;
               };
 
-              const parent =
-                findParent(
-                  nav,
-                  node.id
-                );
+              const parent = findParent(nav, node.id);
 
               if (parent) {
-                return buildBreadcrumb(
-                  parent,
-                  path
-                );
+                return buildBreadcrumb(parent, path);
               }
 
               return path;
             };
 
             if (currentItem) {
-              resolvedPath =
-                buildBreadcrumb(
-                  currentItem
-                );
+              resolvedPath = buildBreadcrumb(currentItem);
             }
           }
         } catch (navError) {
-          console.error(
-            '[PageHeader] Navigation error:',
-            navError
-          );
+          console.error("[PageHeader] Navigation error:", navError);
         }
-
 
         /*
          * =====================================================
@@ -319,60 +229,33 @@ export default function PageHeader({
          * =====================================================
          */
 
-        if (
-          resolvedPath.length === 0
-        ) {
-          const segments =
-            effectivePath
-              .split('/')
-              .filter(Boolean);
+        if (resolvedPath.length === 0) {
+          const segments = effectivePath.split("/").filter(Boolean);
 
-          let accumulatedPath = '';
+          let accumulatedPath = "";
 
-          resolvedPath =
-            segments.map(
-              (seg) => {
-                accumulatedPath +=
-                  `/${seg}`;
+          resolvedPath = segments.map((seg) => {
+            accumulatedPath += `/${seg}`;
 
-                const translationKey =
-                  seg.replace(
-                    /-/g,
-                    '_'
-                  );
+            const translationKey = seg.replace(/-/g, "_");
 
-                const translatedName =
-                  t(
-                    translationKey
-                  ) !== translationKey
-                    ? t(
-                        translationKey
-                      )
-                    : toTitleCase(
-                        seg
-                      );
+            const translatedName =
+              t(translationKey) !== translationKey
+                ? t(translationKey)
+                : toTitleCase(seg);
 
-                return {
-                  name:
-                    translatedName,
-                  href:
-                    accumulatedPath
-                };
-              }
-            );
+            return {
+              name: translatedName,
+              href: accumulatedPath,
+            };
+          });
         }
 
         if (mounted) {
-          setAutoBreadcrumbPath(
-            resolvedPath
-          );
+          setAutoBreadcrumbPath(resolvedPath);
         }
-
       } catch (error) {
-        console.error(
-          '[PageHeader] Load error:',
-          error
-        );
+        console.error("[PageHeader] Load error:", error);
       } finally {
         if (mounted) {
           setLoading(false);
@@ -385,11 +268,7 @@ export default function PageHeader({
     return () => {
       mounted = false;
     };
-
-  }, [
-    effectivePath
-  ]);
-
+  }, [effectivePath]);
 
   /*
    * =========================================================
@@ -404,65 +283,39 @@ export default function PageHeader({
       heading:
         base.title ||
         base.heading ||
+        (!loading ? fallbackHeading : "") ||
         (!loading
-          ? fallbackHeading
-          : '') ||
-        (!loading
-          ? (
-              breadcrumbPath.length
-                ? breadcrumbPath[
-                  breadcrumbPath.length - 1
-                ].name
-                : toTitleCase(
-                    (
-                      effectivePath ||
-                      ''
-                    )
-                      .split('/')
-                      .filter(Boolean)
-                      .slice(-1)[0] ||
-                      ''
-                  )
-            )
-          : ''),
+          ? breadcrumbPath.length
+            ? breadcrumbPath[breadcrumbPath.length - 1].name
+            : toTitleCase(
+                (effectivePath || "").split("/").filter(Boolean).slice(-1)[0] ||
+                  "",
+              )
+          : ""),
 
       subheading:
-        base.description ||
-        base.subheading ||
-        fallbackSubheading ||
-        '',
+        base.description || base.subheading || fallbackSubheading || "",
 
       background_url:
         base.background_url ||
         fallbackBackgroundUrl ||
-        '/images/headers/about-default.jpg',
+        "/images/headers/about-default.jpg",
 
-      overlay_gradient:
-        base.overlay_gradient || null,
+      overlay_gradient: base.overlay_gradient || null,
 
-      overlay:
-        base.overlay !== undefined
-          ? base.overlay
+      overlay: base.overlay !== undefined ? base.overlay : true,
+
+      breadcrumb_enabled: base.description
+        ? false
+        : base.breadcrumb_enabled !== undefined
+          ? base.breadcrumb_enabled
           : true,
 
-      breadcrumb_enabled:
-        base.description
-          ? false
-          : base.breadcrumb_enabled !== undefined
-            ? base.breadcrumb_enabled
-            : true,
+      text_color: base.text_color || "#ffffff",
 
-      text_color:
-        base.text_color ||
-        '#ffffff',
+      parent_label: base.parent_label || null,
 
-      parent_label:
-        base.parent_label ||
-        null,
-
-      parent_href:
-        base.parent_href ||
-        null
+      parent_href: base.parent_href || null,
     };
   }, [
     cfg,
@@ -471,14 +324,10 @@ export default function PageHeader({
     fallbackSubheading,
     fallbackBackgroundUrl,
     effectivePath,
-    breadcrumbPath
+    breadcrumbPath,
   ]);
 
-
-  const textColor =
-    final.text_color ||
-    '#ffffff';
-
+  const textColor = final.text_color || "#ffffff";
 
   /*
    * =========================================================
@@ -490,11 +339,11 @@ export default function PageHeader({
     <section
       className="bg-[#123a6b] text-white px-4 hero-before"
       style={{
-        paddingTop: '90px',
-        paddingBottom: '90px',
-        position: 'relative',
-        overflow: 'hidden',
-        backgroundColor: '#123a6b'
+        paddingTop: "90px",
+        paddingBottom: "90px",
+        position: "relative",
+        overflow: "hidden",
+        backgroundColor: "#123a6b",
       }}
     >
       {final.background_url && (
@@ -503,131 +352,106 @@ export default function PageHeader({
           alt=""
           className="absolute inset-0 w-full h-full object-cover"
           style={{
-            objectPosition: 'center',
-            zIndex: 0
+            objectPosition: "center",
+            zIndex: 0,
           }}
         />
       )}
 
       <div className="gi-container">
-
         {final.overlay ? (
           <div
             className="overlay"
             style={{
-              position:
-                'absolute',
+              position: "absolute",
 
               top: 0,
               left: 0,
 
-              width:
-                '100%',
+              width: "100%",
 
-              height:
-                '100%',
+              height: "100%",
 
               background:
                 final.overlay_gradient ||
-                'linear-gradient(90deg, rgb(22, 47, 106) 20%, transparent 70%)'
+                "linear-gradient(90deg, rgb(22, 47, 106) 20%, transparent 70%)",
             }}
           />
         ) : null}
-
 
         {final.breadcrumb_enabled ? (
           <p
             className="opacity-99 mb-4"
             style={{
-              position:
-                'relative',
+              position: "relative",
 
               zIndex: 1,
 
-              color:
-                textColor
+              color: textColor,
             }}
           >
-
             <a
               href="/"
               className="hover:underline"
               style={{
-                color:
-                  textColor
+                color: textColor,
               }}
             >
-              {t('home')}
+              {t("home")}
             </a>
 
-            {breadcrumbPath.map(
-              (item, index) => (
+            {breadcrumbPath.map((item, index) => (
+              <span key={`${item.href || item.name}-${index}`}>
                 <span
-                  key={`${item.href || item.name}-${index}`}
+                  style={{
+                    color: textColor,
+                  }}
                 >
-
-                  <span
-                    style={{
-                      color:
-                        textColor
-                    }}
-                  >
-                    {' / '}
-                  </span>
-
-                  <span
-                    style={{
-                      color: 
-                      textColor,
-                      cursor: "default",
-                    }}
-                  >
-                    {item.name}
-                  </span>
-
+                  {" / "}
                 </span>
-              )
-            )}
 
+                <span
+                  style={{
+                    color: textColor,
+                    cursor: "default",
+                  }}
+                >
+                  {item.name}
+                </span>
+              </span>
+            ))}
           </p>
         ) : null}
 
-
         {final.heading ? (
-        <h1
-          className="text-4xl font-bold"
-          style={{
-            position: 
-            'relative',
+          <h1
+            className="text-4xl font-bold"
+            style={{
+              position: "relative",
 
-            zIndex: 1,
+              zIndex: 1,
 
-            color: 
-            textColor
-          }}
-          dangerouslySetInnerHTML={{
-            __html: final.heading || ''
-          }}
-        />
-      ) : null}
-
+              color: textColor,
+            }}
+            dangerouslySetInnerHTML={{
+              __html: final.heading || "",
+            }}
+          />
+        ) : null}
 
         {final.subheading ? (
           <div
             className="text-xl md:text-2xl opacity-90"
             style={{
-              position:
-               'relative',
+              position: "relative",
               zIndex: 1,
-              color: 
-              textColor
+              color: textColor,
             }}
             dangerouslySetInnerHTML={{
-              __html: final.subheading || ''
+              __html: final.subheading || "",
             }}
           />
         ) : null}
-
       </div>
     </section>
   );

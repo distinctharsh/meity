@@ -89,42 +89,48 @@ export default function PageHeadersAdmin() {
           </div>
         ) : (
           <div className="bg-white rounded-lg shadow divide-y">
-            <div className="grid grid-cols-12 gap-4 px-4 py-3 text-sm font-semibold text-gray-600">
-              <div className="col-span-6">Page Path</div>
-              <div className="col-span-5">Background</div>
+            <div className="grid grid-cols-12 gap-3 px-4 py-3 text-sm font-semibold text-gray-600">
+              <div className="col-span-3">Page Path</div>
+              <div className="col-span-2">Title</div>
+              <div className="col-span-2">Description</div>
+              <div className="col-span-2">Background</div>
+              <div className="col-span-2">Overlay Gradient</div>
               <div className="col-span-1 text-right">Actions</div>
             </div>
             {items.length === 0 ? (
               <div className="px-4 py-8 text-center text-gray-500">No headers yet. Click Add Header.</div>
-            ) : items.map((it) => (
-              <div key={it.id} className="grid grid-cols-12 gap-4 px-4 py-3 items-center text-sm">
-                <div className="col-span-6 text-gray-700">{it.page_path}</div>
-                <div className="col-span-5 text-gray-600 truncate">{it.background_url || '-'}</div>
-                <div className="col-span-1 flex items-center justify-end gap-2">
-                  <button
-                    onClick={() => handleEdit(it)}
-                    className="p-2 rounded-md text-blue-600 hover:text-blue-800 hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-blue-200 cursor-pointer"
-                    title="Edit header"
-                    aria-label="Edit header"
-                  >
+              ) : items.map((it) => (
+                <div key={it.id} className="grid grid-cols-12 gap-3 px-4 py-3 items-center text-sm">
+                  <div className="col-span-3 text-gray-700 truncate"> {it.page_path}</div>
+                  <div className="col-span-2 text-gray-700 truncate"> {it.title || '-'}</div>
+                  <div className="col-span-2 text-gray-600 truncate">{it.description || '-'}</div>
+                  <div className="col-span-2 text-gray-600 truncate">{it.background_url || '-'}</div>
+                  <div className="col-span-2 text-gray-600 truncate">{it.overlay_gradient || '-'}</div>
+                  <div className="col-span-1 flex items-center justify-end gap-2">
+                    <button
+                      onClick={() => handleEdit(it)}
+                      className="p-2 rounded-md text-blue-600 hover:text-blue-800 hover:bg-blue-50 cursor-pointer"
+                      title="Edit header"
+                      aria-label="Edit header"
+                    >
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="w-5 h-5">
                       <path strokeLinecap="round" strokeLinejoin="round" d="M16.862 4.487l1.687 1.687m-2.496-.79l-8.74 8.74a2.25 2.25 0 00-.57.99l-.53 2.122a.75.75 0 00.91.91l2.122-.53a2.25 2.25 0 00.99-.57l8.74-8.74m-2.496-.79l2.496.79M16.862 4.487a1.875 1.875 0 112.652 2.652" />
                     </svg>
-                  </button>
-                  <button
-                    onClick={() => handleDelete(it.id)}
+                    </button>
+                    <button
+                      onClick={() => handleDelete(it.id)}
                     className="p-2 rounded-md text-red-600 hover:text-red-800 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-200 cursor-pointer"
-                    title="Delete header"
-                    aria-label="Delete header"
-                  >
+                      title="Delete header"
+                      aria-label="Delete header"
+                    >
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5">
                       <path d="M9 3a1 1 0 0 0-1 1v1H4.5a.75.75 0 0 0 0 1.5h15a.75.75 0 0 0 0-1.5H16V4a1 1 0 0 0-1-1H9z" />
                       <path d="M6.5 7h11l-.84 11.2A2 2 0 0 1 14.67 20H9.33a2 2 0 0 1-1.99-1.8L6.5 7z" />
                     </svg>
-                  </button>
+                    </button>
+                  </div>
                 </div>
-              </div>
-            ))}
+              ))}
           </div>
         )}
 
@@ -142,14 +148,25 @@ export default function PageHeadersAdmin() {
 }
 
 function HeaderForm({ editing, onClose, onSaved, pageOptions }) {
-  const [form, setForm] = useState({ page_path: '', background_url: '' });
+  const [form, setForm] = useState({ page_path: '', background_url: '', description: '', overlay_gradient: '', title: '' });
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (editing) {
       setForm({
-        page_path: editing.page_path,
+        page_path: editing.page_path || '',
         background_url: editing.background_url || '',
+        description: editing.description || '',
+        overlay_gradient: editing.overlay_gradient || '',
+        title: editing.title || '',
+      });
+    } else {
+      setForm({
+        page_path: '',
+        background_url: '',
+        description: '',
+        overlay_gradient: '',
+        title: ''
       });
     }
   }, [editing]);
@@ -194,6 +211,18 @@ function HeaderForm({ editing, onClose, onSaved, pageOptions }) {
             <div>
               <label className="block text-sm font-medium text-gray-700">Background URL (optional)</label>
               <input value={form.background_url} onChange={(e) => update('background_url', e.target.value)} placeholder="/images/.../banner.jpg" className="mt-1 w-full border rounded px-3 py-2" />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700">Title</label>
+              <input value={form.title} onChange={(e) => update('title', e.target.value)} placeholder="Enter a title for the page header" className="mt-1 w-full border rounded px-3 py-2" />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700">Overlay Gradient</label>
+              <input value={form.overlay_gradient} onChange={(e) => update('overlay_gradient', e.target.value)} placeholder="Enter an overlay gradient for the page header" className="mt-1 w-full border rounded px-3 py-2" />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700">Description</label>
+              <input value={form.description} onChange={(e) => update('description', e.target.value)} placeholder="Enter a description for the page header" className="mt-1 w-full border rounded px-3 py-2" />
             </div>
           </div>
 

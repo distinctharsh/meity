@@ -21,7 +21,7 @@ export default async function handler(req, res) {
 
   if (req.method === 'GET') {
     try {
-      const [rows] = await pool.query('SELECT id, page_path, background_url FROM page_headers WHERE id = ?', [id]);
+      const [rows] = await pool.query( `SELECT id, page_path, background_url, title, description, overlay_gradient FROM page_headers WHERE id = ?`, [id]);
       if (!rows.length) return res.status(404).json({ message: 'Not found' });
       res.status(200).json(rows[0]);
     } catch (err) {
@@ -30,17 +30,20 @@ export default async function handler(req, res) {
     }
   } else if (req.method === 'POST' && req.body?.action !== 'delete') {
     try {
-      const { page_path, background_url } = req.body;
+      const { page_path, background_url, title, description, overlay_gradient } = req.body;
       const [curRows] = await pool.query('SELECT * FROM page_headers WHERE id = ?', [id]);
       if (!curRows.length) return res.status(404).json({ message: 'Not found' });
       const cur = curRows[0];
       const next = {
         page_path: page_path !== undefined ? String(page_path).trim() : cur.page_path,
         background_url: background_url !== undefined ? String(background_url).trim() : cur.background_url,
+        title: title !== undefined ? String(title).trim() : cur.title,
+        description: description !== undefined ? String(description).trim() : cur.description,
+        overlay_gradient: overlay_gradient !== undefined ? String(overlay_gradient).trim() : cur.overlay_gradient
       };
       const [r] = await pool.query(
-        'UPDATE page_headers SET page_path = ?, background_url = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?',
-        [next.page_path, next.background_url, id]
+        'UPDATE page_headers SET page_path = ?, background_url = ?, title = ?, description = ?, overlay_gradient = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?',
+        [next.page_path, next.background_url, next.title, next.description, next.overlay_gradient, id]
       );
       if (!r.affectedRows) return res.status(404).json({ message: 'Not found' });
 
