@@ -233,9 +233,9 @@ async function inspectPDF(filePath) {
       /<\?php\b/i,
       /<\?=/i,
       /<\?[\s=]/i,
-      /\?>/i,
+      // /\?>/i,
 
-      /<%[\s\S]{0,500}?%>/i,
+      // /<%[\s\S]{0,500}?%>/i,
 
     ];
 
@@ -281,41 +281,76 @@ async function inspectPDF(filePath) {
 
     const activePDFPatterns = [
 
-      /\/javascript\b/i,
+        /\/javascript\b/i,
 
-      /\/js\b/i,
+        // /\/js\b/i,
 
-      /\/launch\b/i,
+        /\/launch\b/i,
 
-      /\/embeddedfile\b/i,
+        /\/embeddedfile\b/i,
 
-      /\/embeddedfiles\b/i,
+        /\/embeddedfiles\b/i,
 
-      /\/richmedia\b/i,
+        /\/richmedia\b/i,
 
-      /\/openaction\b/i,
+        /\/openaction\b/i,
 
-      /\/aa\b/i,
+        // /\/aa\b/i,
 
-      /\/submitform\b/i,
+        /\/submitform\b/i,
 
-      /\/importdata\b/i,
+        /\/importdata\b/i,
 
-      /\/xfa\b/i,
+        /\/xfa\b/i,
 
-      /\/filespec\b/i,
+        /\/filespec\b/i,
 
-    ];
+        // Additional MEDIA patterns
+        /\/S\s*\/JavaScript\b/i,
+        /\/S\s*\/Launch\b/i,
+        /\/S\s*\/SubmitForm\b/i,
+        /\/S\s*\/ImportData\b/i,
+
+      ];
 
     // -------------------------------------------------
     // 10. SCAN ALL PATTERNS
     // -------------------------------------------------
+
+    const javascriptActionPattern =
+      /\/S\s*\/JavaScript\b[\s\S]{0,2000}?\/JS\s*(?:\(|<|\d+\s+\d+\s+R)/i;
+
+
+    // -------------------------------------------------
+    // 11. ADDITIONAL SUSPICIOUS TEXT PATTERNS
+    // -------------------------------------------------
+
+    const suspiciousTextPatterns = [
+
+      // Actual script element with content
+      /<\s*script\b[^>]*>[\s\S]{0,2000}?<\s*\/\s*script\s*>/i,
+
+      // PHP opening tag
+      /<\?php\b/i,
+
+      // PHP short echo
+      /<\?=/i,
+
+      // HTML executable event handler
+      /<\s*[a-z][a-z0-9-]*\b[^>]*\bon[a-z]+\s*=/i,
+
+      // JavaScript URL in HTML attributes
+      /<\s*[a-z][a-z0-9-]*\b[^>]*\b(?:href|src|action)\s*=\s*["']?\s*javascript\s*:/i,
+
+    ];
+
 
     const allPatterns = [
       ...htmlPatterns,
       ...serverScriptPatterns,
       ...javascriptPatterns,
       ...activePDFPatterns,
+      ...suspiciousTextPatterns,
     ];
 
     for (const pattern of allPatterns) {
@@ -331,6 +366,14 @@ async function inspectPDF(filePath) {
           `Prohibited PDF content detected: ${pattern}`
         );
       }
+    }
+
+    if (javascriptActionPattern.test(decodedContent)) {
+
+      throw new Error(
+        'JavaScript action found inside PDF.'
+      );
+
     }
 
     return true;
